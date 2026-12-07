@@ -13,6 +13,7 @@ from datetime import datetime, timedelta, timezone
 
 SPOTS = [
     {"id": "longdong", "name": "龍洞", "lat": 25.110, "lon": 121.920},
+    {"id": "longfeng", "name": "龍鳳漁港", "lat": 24.705, "lon": 120.840},
 ]
 
 FORECAST_DAYS = 3
