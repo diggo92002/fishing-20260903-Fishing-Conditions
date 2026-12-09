@@ -16,7 +16,7 @@ SPOTS = [
     {"id": "longfeng", "name": "龍鳳漁港", "lat": 24.705, "lon": 120.840},
 ]
 
-FORECAST_DAYS = 3
+FORECAST_DAYS = 5
 TZ = "Asia/Taipei"
 OUT_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "conditions.json")
 
