@@ -11,9 +11,11 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="釣魚海象">
+    <meta name="apple-mobile-web-app-title" content="海況預報">
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/svg+xml" href="./icon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="apple-touch-icon" href="./icon-192.png">
 
     <title>釣點海象與活動安全評估</title>
     
@@ -43,7 +45,7 @@
         }
 
         /* 全站固定放大為 160%，不再提供個別字級調整。 */
-        /* 統一字級階層：0.4、0.48、0.54、0.6、0.66、0.72、0.78、0.85、0.92、1、1.2、1.4rem。 */
+        /* 統一字級階層（2026-12-12 起最小 0.6rem，約 15px）：0.6、0.66、0.72、0.78、0.85、0.92、1、1.2、1.4rem。 */
         html { font-size: 160%; }
 
         body {
@@ -323,7 +325,7 @@
             display: flex;
             align-items: center;
             gap: 4px;
-            font-size: 0.48rem;
+            font-size: 0.6rem;
             font-weight: bold;
         }
 
@@ -404,8 +406,8 @@
         }
 
         /* Compact secondary explanation; safety badge and measured values remain prominent. */
-        .restriction-title { font-size: 0.4rem !important; }
-        .reason-list { color: var(--danger-color); font-size: 0.4rem; margin-top: 4px; padding-left: 12px; min-height: 16px; }
+        .restriction-title { font-size: 0.6rem !important; }
+        .reason-list { color: var(--danger-color); font-size: 0.6rem; margin-top: 4px; padding-left: 12px; min-height: 16px; }
 
         .boat-score-breakdown {
             display: grid;
@@ -431,7 +433,7 @@
         .table-container.vertical { max-height: 240px; overflow-y: auto; }
 
         table { width: 100%; border-collapse: collapse; text-align: center; font-size: calc(0.8rem * var(--forecast-font-scale)); white-space: nowrap; }
-        #forecastTable td span[style*="font-size:0.4rem"] { font-size: calc(0.42rem * var(--forecast-font-scale)) !important; }
+        #forecastTable td span[style*="font-size:0.6rem"] { font-size: calc(0.6rem * var(--forecast-font-scale)) !important; }
         th, td { padding: 6px 8px; border: 1px solid var(--border-color); }
         th { background-color: #0f172a; color: var(--text-muted); }
 
@@ -754,13 +756,13 @@
             padding: 2px;
         }
         body.app-shell.mobile-version .date-week {
-            font-size: calc(0.42rem * var(--date-font-scale));
+            font-size: calc(0.6rem * var(--date-font-scale));
         }
         body.app-shell.mobile-version .date-main {
-            font-size: calc(0.52rem * var(--date-font-scale));
+            font-size: calc(0.6rem * var(--date-font-scale));
         }
         body.app-shell.mobile-version .date-btn .date-top .date-lunar {
-            font-size: calc(0.38rem * var(--date-font-scale)) !important;
+            font-size: calc(0.6rem * var(--date-font-scale)) !important;
             margin-top: 0 !important;
         }
         body.app-shell.mobile-version .time-control-row {
@@ -806,7 +808,7 @@
             margin-left: auto;
         }
         body.app-shell.mobile-version table {
-            font-size: calc(0.4rem * var(--forecast-font-scale));
+            font-size: calc(0.6rem * var(--forecast-font-scale));
         }
         body.app-shell.mobile-version th,
         body.app-shell.mobile-version td {
@@ -1007,7 +1009,7 @@
             grid-area: type;
             justify-self: end;
             align-self: center;
-            font-size: 0.54rem;
+            font-size: 0.6rem;
         }
         body.app-shell.mobile-version .tide-extreme-val {
             grid-area: val;
@@ -1224,13 +1226,13 @@
             column-gap: 3px;
         }
         body.app-shell.mobile-version .tide-extreme-header {
-            font-size: 0.4rem;
+            font-size: 0.6rem;
         }
         body.app-shell.mobile-version .tide-extreme-val {
             font-size: 0.72rem;
         }
         body.app-shell.mobile-version .tide-extreme-time {
-            font-size: 0.48rem;
+            font-size: 0.6rem;
         }
 
         body.app-shell.mobile-version #resultCard .card-header-flex {
@@ -1318,7 +1320,7 @@
         }
         body.app-shell.mobile-version #dateCard .inline-time-group label,
         body.app-shell.mobile-version #dateCard .compact-activity-row label {
-            font-size: 0.54rem !important;
+            font-size: 0.6rem !important;
         }
         body.app-shell.mobile-version #dateCard .inline-time-group select,
         body.app-shell.mobile-version #dateCard .compact-activity-row select {
@@ -1504,7 +1506,7 @@
             min-width: 0;
         }
         body.app-shell.mobile-version #configBox .config-row label {
-            font-size: 0.54rem;
+            font-size: 0.6rem;
             line-height: 1.15;
             margin: 0;
         }
@@ -1604,7 +1606,7 @@
             min-height: 24px !important;
             height: 24px !important;
             padding: 2px 5px !important;
-            font-size: 0.54rem !important;
+            font-size: 0.6rem !important;
             line-height: 1 !important;
         }
         /* Keep the map-panel hide control vertically centred beside its tip. */
@@ -1642,7 +1644,7 @@
             display: block;
             margin-bottom: 1px;
             color: var(--accent-blue);
-            font-size: 0.48rem;
+            font-size: 0.6rem;
             font-weight: 700;
             line-height: 1.1;
         }
@@ -1657,7 +1659,7 @@
             background: #0f172a;
             color: var(--text-color);
             padding: 1px 4px !important;
-            font-size: 0.54rem !important;
+            font-size: 0.6rem !important;
             font-weight: 600;
             line-height: 16px;
             outline: none;
@@ -1674,7 +1676,7 @@
             min-height: 24px;
             padding: 3px 5px;
             border-radius: 5px;
-            font-size: 0.54rem;
+            font-size: 0.6rem;
             font-weight: 700;
             cursor: pointer;
             white-space: nowrap;
@@ -1730,7 +1732,7 @@
             min-height: 32px;
             border-radius: 6px;
             padding: 4px 3px;
-            font-size: 0.4rem;
+            font-size: 0.6rem;
             font-weight: 700;
             cursor: pointer;
             line-height: 1.15;
@@ -1748,7 +1750,7 @@
             align-items: center;
             min-height: 18px;
             margin-bottom: 4px;
-            font-size: 0.54rem;
+            font-size: 0.6rem;
             color: var(--text-muted);
             line-height: 1.25;
         }
@@ -1764,7 +1766,7 @@
             border-radius: 6px;
             background: rgba(15, 23, 42, 0.7);
             color: var(--text-muted);
-            font-size: 0.54rem;
+            font-size: 0.6rem;
             line-height: 1.35;
         }
         .map-vector-icon,
@@ -1804,7 +1806,7 @@
             border-radius: 3px;
             background: rgba(15, 23, 42, .82);
             color: #f8fafc;
-            font-size: 0.48rem;
+            font-size: 0.6rem;
             font-weight: 700;
             line-height: 1.1;
             box-shadow: 0 1px 4px rgba(0,0,0,.28);
@@ -1831,8 +1833,8 @@
             box-shadow: 0 1px 7px rgba(0,0,0,.35);
         }
         @media (max-width: 420px) {
-            .map-layer-btn { font-size: 0.54rem; min-height: 30px; }
-            .map-layer-info, .map-layer-legend { font-size: 0.48rem; }
+            .map-layer-btn { font-size: 0.6rem; min-height: 30px; }
+            .map-layer-info, .map-layer-legend { font-size: 0.6rem; }
         }
 
         /* 160% 字級下保留日期農曆列的完整高度，避免被橫向捲軸遮住。 */
@@ -1863,9 +1865,9 @@
             flex-basis: 76px;
             height: 58px;
         }
-        body.app-shell.mobile-version #dateCard .date-week { font-size: 0.48rem; }
+        body.app-shell.mobile-version #dateCard .date-week { font-size: 0.6rem; }
         body.app-shell.mobile-version #dateCard .date-main { font-size: 0.6rem; }
-        body.app-shell.mobile-version #dateCard .date-btn .date-top .date-lunar { font-size: 0.48rem !important; }
+        body.app-shell.mobile-version #dateCard .date-btn .date-top .date-lunar { font-size: 0.6rem !important; }
         body.app-shell.mobile-version #dateCard .compact-section-title {
             display: flex;
             align-items: center;
@@ -2019,7 +2021,7 @@
             font-size: 0.6rem !important;
         }
         body.app-shell.mobile-version #forecastCard table {
-            font-size: calc(0.36rem * var(--forecast-font-scale)) !important;
+            font-size: calc(0.6rem * var(--forecast-font-scale)) !important;
         }
         body.app-shell.mobile-version #forecastCard th,
         body.app-shell.mobile-version #forecastCard td {
@@ -2063,9 +2065,109 @@
             font-size: 0.66rem !important;
             margin-top: 4px !important;
         }
+
+        /* ===== 2026-12-12 表格範圍兩格切換＋座釣時段淡藍底 ===== */
+        .range-switch {
+            display: inline-flex;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .range-switch .toggle-btn {
+            border: none;
+            border-radius: 0;
+            margin: 0;
+            color: var(--text-muted);
+        }
+        .range-switch .toggle-btn + .toggle-btn {
+            border-left: 1px solid var(--border-color);
+        }
+        .range-switch .toggle-btn.active {
+            background-color: var(--accent-blue);
+            color: #000;
+            font-weight: bold;
+        }
+        /* 手機版：開始時間＋座釣時間一行放不下兩格切換，切換移到下一行並佔滿整行 */
+        body.app-shell.mobile-version #dateCard .time-control-row {
+            grid-template-columns: max-content max-content minmax(0, 1fr) !important;
+            grid-template-areas: "start window ." "full full full" !important;
+            row-gap: 6px !important;
+        }
+        body.app-shell.mobile-version #dateCard .full-day-view-control {
+            justify-self: stretch !important;
+            width: 100% !important;
+        }
+        body.app-shell.mobile-version #dateCard .range-switch {
+            display: flex;
+            width: 100%;
+        }
+        body.app-shell.mobile-version #dateCard .range-switch .toggle-btn {
+            flex: 1 1 0;
+            width: auto !important;
+            height: 30px !important;
+            min-height: 30px !important;
+            font-size: 0.66rem !important;
+        }
+        /* 用 background-image 疊一層，不蓋掉風浪的紅黃綠背景色 */
+        #forecastTable td.session-hour {
+            background-image: linear-gradient(rgba(56, 189, 248, 0.16), rgba(56, 189, 248, 0.16));
+        }
+        #forecastTable tr.time-step-row td.session-hour {
+            color: var(--accent-blue);
+            font-weight: bold;
+        }
+
+        /* ===== 2026-12-12 電腦版（簡單版）=====
+           螢幕寬度 > 768px 時 body 會拿掉 mobile-version、加上 desktop-version（見 <body> 開頭的程式）。
+           這裡只修電腦版跑版的地方，其他沿用原本的基本樣式。 */
+        /* SUP 安全評估數值：原本擠成一排，改成每列 2 格（卡片只有半個畫面寬） */
+        body.app-shell.desktop-version .risk-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            padding: 8px;
+        }
+        body.app-shell.desktop-version .risk-metrics > div {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px;
+        }
+        /* 日期按鈕：星期＋日期＋農曆放不進 56px，改成依內容撐高 */
+        body.app-shell.desktop-version .date-btn {
+            height: auto;
+            min-height: 72px;
+            padding: 6px 0;
+            gap: 2px;
+        }
+        /* 潮汐卡片：「滿潮／乾潮」在電腦版排成一行 */
+        body.app-shell.desktop-version .tide-type-two-line br {
+            display: none;
+        }
+        body.app-shell.desktop-version .tide-extreme-header {
+            white-space: nowrap;
+        }
+        /* 潮汐圖：右側標籤不要超出卡片 */
+        body.app-shell.desktop-version .tide-chart-container {
+            overflow: hidden;
+        }
     </style>
 </head>
 <body class="app-shell mobile-version">
+<script>
+    // 2026-12-12 依螢幕寬度自動切換：768px 以下用手機版，較寬的螢幕拿掉 mobile-version 改用電腦版。
+    // 放在 <body> 一開頭，畫面還沒畫出來就決定好，避免先閃一下手機版。
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        function applyLayout() {
+            document.body.classList.toggle('mobile-version', mq.matches);
+            document.body.classList.toggle('desktop-version', !mq.matches);
+        }
+        applyLayout();
+        if (mq.addEventListener) mq.addEventListener('change', applyLayout);
+        else mq.addListener(applyLayout);
+    })();
+</script>
 
 <div class="container">
     <div>
@@ -2184,7 +2286,10 @@
                 </select>
             </div>
             <div class="control-group full-day-view-control">
-                <button type="button" id="toggleFullDayForecastBtn" class="toggle-btn" onclick="toggleFullDayForecast()">24 小時</button>
+                <div class="range-switch" role="group" aria-label="表格顯示範圍">
+                    <button type="button" id="rangeSessionBtn" class="toggle-btn" onclick="setForecastRange(false)" title="只顯示座釣時段">座釣區間</button>
+                    <button type="button" id="rangeFullDayBtn" class="toggle-btn active" onclick="setForecastRange(true)" title="顯示全天；座釣跨到隔天時延伸到座釣結束，座釣時段以淡藍底標示">24 小時</button>
+                </div>
             </div>
             <div class="control-group mobile-activity-row compact-activity-row" style="background: #0f172a; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border-color);">
                 <label for="activityMode" style="font-size: 0.85rem;"><strong>活動模式：</strong></label>
@@ -2726,7 +2831,7 @@
     let savedDashboardPreferences = null;
     let isHorizontalLayout = true;
     let timeStep = 1;
-    let showFullDayForecast = false;
+    let showFullDayForecast = true; // 2026-12-12 起開啟網頁預設顯示 24 小時
     let currentDataByDate = [];
     let astroDataByDate = [];
     let tideExtremesByDate = [];
@@ -4844,14 +4949,11 @@
         updateDashboard();
     }
 
-    function toggleFullDayForecast() {
-        showFullDayForecast = !showFullDayForecast;
-        const button = document.getElementById('toggleFullDayForecastBtn');
-        if (button) {
-            button.classList.toggle('active', showFullDayForecast);
-            button.textContent = showFullDayForecast ? '座釣區間' : '24 小時';
-            button.title = showFullDayForecast ? '目前顯示 0～24；點擊改回座釣區間' : '點擊顯示 0～24 全日資料';
-        }
+    // 2026-12-12 改成兩格切換：亮起來的那格就是目前的顯示範圍。
+    function setForecastRange(fullDay) {
+        showFullDayForecast = fullDay;
+        document.getElementById('rangeSessionBtn')?.classList.toggle('active', !fullDay);
+        document.getElementById('rangeFullDayBtn')?.classList.toggle('active', fullDay);
         updateDashboard();
     }
 
@@ -5232,9 +5334,10 @@
             
             displayData.forEach(d => {
                 const displayHour = d.displayHour ?? d.hour;
-                const isHighlight = !showFullDayForecast && displayHour >= startHour && displayHour <= endHour;
+                const inSession = displayHour >= startHour && displayHour <= endHour;
                 let levelClass = getParameterLevelClass(r.key, d[r.key], modeKey, cfg);
-                let highlightClass = isHighlight ? 'highlight' : '';
+                // 座釣區間模式維持原本的藍框；24 小時模式改用淡藍底標出座釣時段。
+                let highlightClass = inSession ? (showFullDayForecast ? 'session-hour' : 'highlight') : '';
 
                 let cellValue = r.key === 'time'
                     ? (d.tableTime || d.time)
@@ -5252,7 +5355,7 @@
                     // API 無獨立的陣風方向，陣風箭頭沿用同時段 10m 風向作方向參考。
                     cellValue = speed === null || speed === undefined
                         ? '--'
-                        : `${speed} ${arrow}<br><span style="font-size:0.4rem; font-weight:normal;">(${beaufort}級)</span>`;
+                        : `${speed} ${arrow}<br><span style="font-size:0.6rem; font-weight:normal;">(${beaufort}級)</span>`;
                 } else if (r.key === 'current') {
                     const hasDir = Number.isFinite(Number(d.currentDir));
                     const arrow = hasDir
@@ -5353,7 +5456,8 @@
         const displayData = [];
         const endDayOffset = Math.floor(endHour / 24);
         const tableStartHour = showFullDayForecast ? 0 : startHour;
-        const tableEndHour = showFullDayForecast ? (selectedDateIndex === dates.length - 1 ? 23 : 24) : endHour;
+        // 24 小時模式：顯示當天 00:00～24:00；座釣跨到隔天時延伸到座釣結束（2026-12-12）。
+        const tableEndHour = showFullDayForecast ? Math.max(selectedDateIndex === dates.length - 1 ? 23 : 24, endHour) : endHour;
         const displayHours = [];
         for (let absoluteHour = tableStartHour; absoluteHour <= tableEndHour; absoluteHour += timeStep) {
             displayHours.push(absoluteHour);
@@ -5392,7 +5496,7 @@
         // the 24-hour view remains a true 00:00–24:00 daily view.
         const tideChartData = [];
         const tideChartStartHour = showFullDayForecast ? 0 : Math.max(0, startHour - 1);
-        const tideChartEndHour = selectedDateIndex === dates.length - 1 ? Math.min(23, showFullDayForecast ? 24 : endHour + 1) : (showFullDayForecast ? 24 : endHour + 1);
+        const tideChartEndHour = selectedDateIndex === dates.length - 1 ? Math.min(23, showFullDayForecast ? Math.max(24, endHour) : endHour + 1) : (showFullDayForecast ? Math.max(24, endHour) : endHour + 1);
         for (let absoluteHour = tideChartStartHour; absoluteHour <= tideChartEndHour; absoluteHour++) {
             const dateOffset = Math.floor(absoluteHour / 24);
             const hour = absoluteHour % 24;
