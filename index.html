@@ -2108,6 +2108,22 @@
             min-height: 30px !important;
             font-size: 0.66rem !important;
         }
+        /* 2026-12-13 翻轉橫向按鈕：固定右上角、只放圖示；電腦（滑鼠）不顯示，手機版或觸控裝置才顯示 */
+        #rotateBtn {
+            display: none;
+            position: fixed; z-index: 900;
+            top: calc(8px + env(safe-area-inset-top, 0px));
+            right: calc(8px + env(safe-area-inset-right, 0px));
+            width: 34px; height: 34px; padding: 0; border-radius: 50%;
+            align-items: center; justify-content: center;
+            font-size: 18px; line-height: 1; cursor: pointer;
+            background: rgba(15, 23, 42, 0.85); color: var(--text-color);
+            border: 1px solid var(--border-color); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+        /* 手機版標題讓出右上角按鈕的位置 */
+        body.app-shell.mobile-version h1 { padding-right: 36px; font-size: 1.1rem; }
+        #rotateBtn.active { background: var(--accent-blue); border-color: var(--accent-blue); }
+        body.mobile-version #rotateBtn, body.touch-device #rotateBtn { display: inline-flex; }
         /* 2026-12-13 手機版：頁面最下面多留空白，最後一張卡片能捲到手機底部工具列上方，比較好點 */
         body.app-shell.mobile-version .container { padding-bottom: 140px; }
         /* 2026-12-13 手機版：兩格切換移到「預定出海時間」標題右邊（JS 搬移，加 range-in-title） */
@@ -2281,6 +2297,8 @@
             document.body.classList.toggle('desktop-version', !mq.matches);
             // <html> 也加標記，電腦版的基準字級才能單獨調整。
             document.documentElement.classList.toggle('desktop-version', !mq.matches);
+            // 2026-12-13 觸控裝置（手機、平板）標記，橫向時寬度變大切成電腦版也還看得到翻轉按鈕。
+            document.body.classList.toggle('touch-device', window.matchMedia('(pointer: coarse)').matches);
         }
         applyLayout();
         if (mq.addEventListener) mq.addEventListener('change', applyLayout);
@@ -2288,6 +2306,8 @@
     })();
 </script>
 
+<!-- 2026-12-13 手機翻轉橫向：固定在畫面右上角，只在手機／觸控裝置顯示 -->
+<button type="button" id="rotateBtn" onclick="toggleLandscape()" title="轉成橫向" aria-label="轉成橫向"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="14" height="9" rx="1.5"/><path d="M15 3.5a6 6 0 0 1 5.5 5.5"/><path d="M20.5 9l0-3.2"/><path d="M20.5 9l-3.1-.4"/></svg></button>
 <div class="container">
     <div>
         <h1>🌊 釣點海象與活動安全評估</h1>
@@ -5179,6 +5199,47 @@
             document.getElementById('toggleMapBtn').textContent = '🗺️ 展開地圖';
         }
     }
+
+    // 2026-12-13 翻轉橫向：Android Chrome 要先進全螢幕才能鎖定橫向；iPhone 的瀏覽器不支援網頁鎖定方向，改提示手動橫放。
+    let landscapeLocked = false;
+    function updateRotateBtn() {
+        const btn = document.getElementById('rotateBtn');
+        if (!btn) return;
+        const label = landscapeLocked ? '轉回直向' : '轉成橫向';
+        btn.title = label;
+        btn.setAttribute('aria-label', label);
+        btn.classList.toggle('active', landscapeLocked);
+    }
+    async function toggleLandscape() {
+        if (landscapeLocked) {
+            try { screen.orientation?.unlock?.(); } catch (e) {}
+            if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+            landscapeLocked = false;
+            updateRotateBtn();
+            return;
+        }
+        try {
+            if (!screen.orientation?.lock) throw new Error('unsupported');
+            if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+                await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+            }
+            await screen.orientation.lock('landscape');
+            landscapeLocked = true;
+        } catch (e) {
+            if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+            landscapeLocked = false;
+            alert('這支手機的瀏覽器不支援由網頁翻轉畫面（iPhone 都不支援）。\n請關閉手機的「螢幕方向鎖定」，直接把手機橫放。');
+        }
+        updateRotateBtn();
+    }
+    document.addEventListener('fullscreenchange', () => {
+        // 使用者用返回鍵離開全螢幕時，橫向鎖定會自動解除，按鈕改回「橫向」。
+        if (!document.fullscreenElement && landscapeLocked) {
+            landscapeLocked = false;
+            try { screen.orientation?.unlock?.(); } catch (e) {}
+            updateRotateBtn();
+        }
+    });
 
     function placeRangeSwitch() {
         const card = document.getElementById('dateCard');
