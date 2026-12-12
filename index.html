@@ -2115,18 +2115,53 @@
         body.app-shell.desktop-version #forecastTable td { padding-left: 10px; padding-right: 10px; }
         body.app-shell.mobile-version #forecastTable td { padding-left: 4px; padding-right: 4px; }
         body.app-shell.mobile-version #forecastTable .fish-icons { display: block; font-size: 0.6rem; line-height: 1.2; }
+        /* 2026-12-12 ⚙️ 顯示選單 */
+        .panel-menu-wrap { position: relative; }
+        .panel-menu {
+            position: absolute; right: 0; top: calc(100% + 6px); z-index: 50;
+            background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px;
+            padding: 8px 12px; display: flex; flex-direction: column; gap: 8px; white-space: nowrap;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); font-size: 0.72rem;
+        }
+        .panel-menu[hidden] { display: none !important; }
+        .panel-menu label { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text-color); }
+        .panel-menu input[type="checkbox"] { width: 1.1em; height: 1.1em; accent-color: var(--accent-blue); }
+        /* ⚙️ 移到綜合評估結果卡片（頁面下方），選單往上展開 */
+        .result-header-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+        .result-header-actions { position: relative; }
+        .result-header-actions .panel-menu-wrap { position: static; }
+        .result-header-actions .panel-menu { top: auto; bottom: calc(100% + 6px); right: 0; left: auto; }
+        body.app-shell.mobile-version #resultCard .card-header-flex { grid-template-columns: minmax(0, 1fr) auto; }
+        body.app-shell.mobile-version .result-header-actions { gap: 4px; }
+        body.app-shell.mobile-version #panelMenuBtn { min-width: 28px; height: 28px; min-height: 28px; padding: 2px 4px; font-size: 0.6rem; }
+        body.app-shell.mobile-version #evalPopupBtn { height: auto; min-height: 28px; padding: 3px 6px; font-size: 0.6rem; white-space: nowrap; }
+        /* 2026-12-12 活動模式移到釣點選擇卡片：手機版單獨一行、不縮排 */
+        body.app-shell.mobile-version #spotCard .compact-activity-row { margin-left: 0 !important; width: 100%; box-sizing: border-box; min-width: 0; }
+        body.app-shell.mobile-version #spotCard .compact-activity-row select { width: 100%; min-width: 0; }
+        /* 2026-12-12 門檻設定卡片 */
+        #configBox { display: flex; flex-direction: column; gap: 12px; }
+        #configBox[hidden], .config-card[hidden] { display: none !important; }
+        .config-card-sub { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 10px; }
+        .config-card-sub b { color: var(--accent-blue); }
+        #commonSafetyConfigSection .common-config-body { display: block !important; margin-top: 8px; }
+        /* 2026-12-12 綜合評估結果：按鈕＋彈出視窗 */
+        .eval-popup-btn { font-weight: bold; }
+        .eval-popup-btn.eval-danger { background-color: var(--danger-color); border-color: var(--danger-color); color: #fff; }
+        .eval-popup-btn.eval-danger:hover { background-color: #dc2626; color: #fff; }
+        .eval-modal {
+            position: fixed; inset: 0; z-index: 9000; background: rgba(0, 0, 0, 0.6);
+            display: flex; align-items: center; justify-content: center; padding: 12px; box-sizing: border-box;
+        }
+        .eval-modal[hidden] { display: none !important; }
+        .eval-modal-content { width: 100%; max-width: 980px; max-height: 92vh; overflow-y: auto; box-sizing: border-box; }
+        body.eval-modal-open { overflow: hidden; }
         /* 2026-12-12 卡控勾選 */
         .enforce-legend { margin-top: 4px; font-size: 0.6rem; color: var(--text-muted); }
         #configBox .enforce-check { width: 1.1em; height: 1.1em; margin: 0 6px 0 0; vertical-align: -0.15em; accent-color: var(--accent-blue); cursor: pointer; }
         #configBox [data-enforce] > label { cursor: pointer; }
         #configBox .config-row.enforce-off > label { color: var(--text-muted); text-decoration: line-through; }
         #configBox .config-row.enforce-off > :is(input[type="number"], select) { opacity: 0.4; }
-        /* 2026-12-12 座釣時段：外圍一圈淡黃色框，不改底色 */
-        #forecastTable { --session-frame: 2px solid #fde68a; }
-        #forecastTable tr:first-child td.session-hour { border-top: var(--session-frame); }
-        #forecastTable tr:last-child td.session-hour { border-bottom: var(--session-frame); }
-        #forecastTable td.session-start { border-left: var(--session-frame); }
-        #forecastTable td.session-end { border-right: var(--session-frame); }
+        /* 2026-12-12 座釣時段：不加框、不改底色，只把時間列的字改成淡黃色粗體 */
         #forecastTable tr.time-step-row td.session-hour { color: #fde68a; font-weight: bold; }
 
         /* ===== 2026-12-12 電腦版（簡單版）=====
@@ -2209,6 +2244,14 @@
             <button class="delete-btn compact-btn" onclick="deleteCurrentLocation()">🗑️</button>
             <button class="toggle-btn compact-btn refresh-btn" onclick="fetchSunnyFishData()">🔄</button>
             <span id="apiStatus" class="sync-status" style="font-size: 0.85rem; color: var(--text-muted);">同步中</span>
+            <!-- 2026-12-12 活動模式移到釣點選擇卡片（已同步右邊） -->
+            <div class="control-group mobile-activity-row compact-activity-row" style="margin-left: 12px; background: #0f172a; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border-color);">
+                <label for="activityMode" style="font-size: 0.85rem;"><strong>活動模式：</strong></label>
+                <select id="activityMode" onchange="handleDashboardPreferenceChange()" style="padding: 4px 8px; font-size: 0.85rem;">
+                    <option value="sup">🏄 SUP 槳板模式</option>
+                    <option value="boat">🛥️ 船釣模式</option>
+                </select>
+            </div>
         </div>
 
         <!-- 完整資料庫新增釣點 -->
@@ -2308,13 +2351,6 @@
                     <button type="button" id="rangeFullDayBtn" class="toggle-btn active" onclick="setForecastRange(true)" title="顯示全天；座釣跨到隔天時延伸到座釣結束，座釣時段以淡藍底標示">24 小時</button>
                 </div>
             </div>
-            <div class="control-group mobile-activity-row compact-activity-row" style="background: #0f172a; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border-color);">
-                <label for="activityMode" style="font-size: 0.85rem;"><strong>活動模式：</strong></label>
-                <select id="activityMode" onchange="handleDashboardPreferenceChange()" style="padding: 4px 8px; font-size: 0.85rem;">
-                    <option value="sup">🏄 SUP 槳板模式</option>
-                    <option value="boat">🛥️ 船釣模式</option>
-                </select>
-            </div>
             <span id="windowDisplay" style="color: var(--accent-blue); font-weight: bold; margin-left: auto;"></span>
         </div>
         <div class="astro-info-box compact-astro-box">
@@ -2386,77 +2422,91 @@
 
     <!-- 4. 評估結果區 與 活動模式切換 -->
     <div class="card" id="resultCard">
-        <div class="card-header-flex" style="margin-bottom: 10px;">
+        <div class="card-header-flex" style="margin-bottom: 0;">
             <div class="card-title" id="resultCardTitle">📊 綜合評估結果</div>
-            <div style="display: flex; gap: 10px; align-items: center;">
-                <button class="toggle-btn compact-btn" id="toggleConfigBoxBtn" onclick="toggleConfigBox()">⚙️</button>
+            <!-- 2026-12-12 評估內容改用彈出視窗；不建議（紅燈）時按鈕變紅 -->
+            <div class="result-header-actions">
+                <!-- 2026-12-12 ⚙️ 顯示選單：勾選要不要顯示兩張門檻設定卡片 -->
+                <div class="panel-menu-wrap">
+                    <button type="button" class="toggle-btn compact-btn" id="panelMenuBtn" onclick="togglePanelMenu(event)" title="顯示設定" aria-expanded="false">⚙️</button>
+                    <div class="panel-menu" id="panelMenu" hidden>
+                        <label><input type="checkbox" id="showCommonConfigCard" onchange="applyPanelVisibility(true)"> 顯示共用安全門檻</label>
+                        <label><input type="checkbox" id="showModeConfigCard" onchange="applyPanelVisibility(true)"> 顯示 SUP／船釣門檻</label>
+                    </div>
+                </div>
+                <button type="button" class="toggle-btn eval-popup-btn" id="evalPopupBtn" onclick="openEvalModal()">查看評估</button>
             </div>
         </div>
-        <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;" id="modeDescription">正在載入模式說明...</div>
+        <div class="eval-modal" id="evalModal" hidden onclick="if (event.target === this) closeEvalModal()">
+            <div class="card eval-modal-content" role="dialog" aria-modal="true" aria-labelledby="evalModalTitle">
+                <div class="card-header-flex" style="margin-bottom: 10px;">
+                    <div class="card-title" id="evalModalTitle">📊 綜合評估結果</div>
+                    <button type="button" class="toggle-btn" onclick="closeEvalModal()">關閉</button>
+                </div>
+                <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;" id="modeDescription">正在載入模式說明...</div>
         
-        <div class="results-grid">
-            <!-- SUP 評估結果框 -->
-            <div class="result-box compact-result-box" id="supBox">
-                <div>
-                    <div style="font-weight: bold; margin-bottom: 8px;" id="supBoxTitle">🏄 SUP 出海評估 (安全優先)</div>
-                    <div id="supBadge" class="status-badge">計算中...</div>
+                <div class="results-grid">
+                    <!-- SUP 評估結果框 -->
+                    <div class="result-box compact-result-box" id="supBox">
+                        <div>
+                            <div style="font-weight: bold; margin-bottom: 8px;" id="supBoxTitle">🏄 SUP 出海評估 (安全優先)</div>
+                            <div id="supBadge" class="status-badge">計算中...</div>
                     
-                    <div class="risk-metrics">
-                        <div>最大浪高: <b id="maxWave">-</b></div>
-                        <div>最大涌浪: <b id="maxSwellWave">-</b></div>
-                        <div>最大涌浪週期: <b id="maxPeriod">-</b></div>
-                        <div>最大風速: <b id="maxWind">-</b></div>
-                        <div>最大陣風: <b id="maxGust">-</b></div>
-                        <div>預報最低能見度: <b id="minVisibility">-</b></div>
-                        <div>風流對沖: <b id="windCurrentOpposition">-</b></div>
-                        <div>雷雨提示: <b id="thunderRisk">-</b></div>
+                            <div class="risk-metrics">
+                                <div>最大浪高: <b id="maxWave">-</b></div>
+                                <div>最大涌浪: <b id="maxSwellWave">-</b></div>
+                                <div>最大涌浪週期: <b id="maxPeriod">-</b></div>
+                                <div>最大風速: <b id="maxWind">-</b></div>
+                                <div>最大陣風: <b id="maxGust">-</b></div>
+                                <div>預報最低能見度: <b id="minVisibility">-</b></div>
+                                <div>風流對沖: <b id="windCurrentOpposition">-</b></div>
+                                <div>雷雨提示: <b id="thunderRisk">-</b></div>
+                            </div>
+                            <div style="font-size:0.66rem;color:var(--text-muted);margin-top:7px;line-height:1.45;">
+                                安全門檻可設定版：紅燈／黃燈觸發值可於右上角 ⚙️ 依釣點調整；共用設定可獨立收合，能見度亦可設為忽略。此區僅為模式資料輔助，不取代官方警報、現場判斷或專業人員決策。
+                            </div>
+                        </div>
+                        <div>
+                            <div class="restriction-title" style="color: var(--text-muted); margin-top: 8px;">觸發限制因素：</div>
+                            <ul id="supReasons" class="reason-list"></ul>
+                        </div>
                     </div>
-                    <div style="font-size:0.66rem;color:var(--text-muted);margin-top:7px;line-height:1.45;">
-                        安全門檻可設定版：紅燈／黃燈觸發值可於右上角 ⚙️ 依釣點調整；共用設定可獨立收合，能見度亦可設為忽略。此區僅為模式資料輔助，不取代官方警報、現場判斷或專業人員決策。
-                    </div>
-                </div>
-                <div>
-                    <div class="restriction-title" style="color: var(--text-muted); margin-top: 8px;">觸發限制因素：</div>
-                    <ul id="supReasons" class="reason-list"></ul>
-                </div>
-            </div>
 
-            <!-- 船釣評估結果框 -->
-            <div class="result-box compact-result-box" id="boatBox">
-                <div>
-                    <div class="boat-header">
-                        <span class="boat-header-title">🛥️ 搭船作釣評估 </span>
-                        <span id="boatScoreText" style="font-size: 1.2rem; font-weight: bold; color: var(--accent-blue);">- 分</span>
-                    </div>
-                    <div id="boatBadge" class="status-badge">計算中...</div>
-                    <div id="boatRating" style="font-size: 0.92rem; margin-bottom: 5px;">-</div>
-                </div>
+                    <!-- 船釣評估結果框 -->
+                    <div class="result-box compact-result-box" id="boatBox">
+                        <div>
+                            <div class="boat-header">
+                                <span class="boat-header-title">🛥️ 搭船作釣評估 </span>
+                                <span id="boatScoreText" style="font-size: 1.2rem; font-weight: bold; color: var(--accent-blue);">- 分</span>
+                            </div>
+                            <div id="boatBadge" class="status-badge">計算中...</div>
+                            <div id="boatRating" style="font-size: 0.92rem; margin-bottom: 5px;">-</div>
+                        </div>
 
-                <div>
-                    <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 5px;">魚情優先加權算分明細：</div>
-                    <div class="boat-score-breakdown">
-                        <div class="breakdown-item">潮汐流溝 (35%): <span class="score" id="scoreTide">-</span></div>
-                        <div class="breakdown-item">大氣氣壓 (25%): <span class="score" id="scorePressure">-</span></div>
-                        <div class="breakdown-item">氣溫條件 (25%): <span class="score" id="scoreTemp">-</span></div>
-                        <div class="breakdown-item">風況條件 (15%): <span class="score" id="scoreWindFlow">-</span></div>
+                        <div>
+                            <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 5px;">魚情優先加權算分明細：</div>
+                            <div class="boat-score-breakdown">
+                                <div class="breakdown-item">潮汐流溝 (35%): <span class="score" id="scoreTide">-</span></div>
+                                <div class="breakdown-item">大氣氣壓 (25%): <span class="score" id="scorePressure">-</span></div>
+                                <div class="breakdown-item">氣溫條件 (25%): <span class="score" id="scoreTemp">-</span></div>
+                                <div class="breakdown-item">風況條件 (15%): <span class="score" id="scoreWindFlow">-</span></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-
-        <!-- 釣點個別門檻設定區 -->
-        <div id="configBox" style="display: none; margin-top: 20px; border-top: 1px dashed var(--border-color); paddingTop: 15px;">
-            <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
-                正在設定：<b id="configLocationName" style="color: var(--accent-blue);">-</b> 的安全與咬況評估參數（已自動對應至目前選定的活動模式）
-                <div class="enforce-legend">☑ 勾選＝卡控（列入安全判斷）；取消勾選＝完全忽略。目前設定的是 <b id="enforceModeLabel">SUP</b>（每個釣點的 SUP 與船釣分開），勾選後立即生效。</div>
-            </div>
-
-            <div class="config-grid">
+    </div>
+    <!-- 2026-12-12 釣點個別門檻設定：拆成兩張卡片，由「釣點選擇」的 ⚙️ 勾選要不要顯示 -->
+    <div id="configBox">
+            <div class="card config-card" id="commonConfigCard" hidden>
+                <div class="config-card-sub">正在設定：<b class="config-location-name">-</b>（<b class="enforce-mode-label">SUP</b> 模式）
+                    <div class="enforce-legend">☑ 勾選＝卡控（列入安全判斷）；取消勾選＝完全忽略。每個釣點的 SUP 與船釣分開，勾選後立即生效。</div>
+                </div>
                 <!-- 共用安全輔助門檻：可獨立收合 -->
-                <div class="config-section collapsed" id="commonSafetyConfigSection">
-                    <div class="common-config-header" onclick="toggleCommonSafetyConfig()">
+                <div class="config-section" id="commonSafetyConfigSection">
+                    <div class="common-config-header">
                         <div class="config-section-title">🧭 共用安全輔助門檻（SUP／船釣）</div>
-                        <button type="button" class="common-config-toggle" id="commonSafetyToggleBtn" aria-expanded="false" onclick="event.stopPropagation(); toggleCommonSafetyConfig()">展開</button>
                     </div>
                     <div class="common-config-body" id="commonSafetyConfigBody">
                         <div class="config-row">
@@ -2524,6 +2574,12 @@
                     </div>
                 </div>
 
+            </div>
+
+            <div class="card config-card" id="modeConfigCard" hidden>
+                <div class="config-card-sub">正在設定：<b class="config-location-name" id="configLocationName">-</b>（<b class="enforce-mode-label" id="enforceModeLabel">SUP</b> 模式）
+                    <div class="enforce-legend">☑ 勾選＝卡控（列入安全判斷）；取消勾選＝完全忽略。每個釣點的 SUP 與船釣分開，勾選後立即生效。</div>
+                </div>
                 <!-- SUP 設定區塊 -->
                 <div class="config-section" id="supConfigSection">
                     <div class="config-section-title">🏄 SUP 安全警示上限門檻</div>
@@ -2593,14 +2649,13 @@
                         <input type="number" id="cfg_boat_maxGust" min="0" step="0.5" value="22.0">
                     </div>
                 </div>
-            </div>
 
-            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px;">
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px; flex-wrap: wrap;">
                 <button class="toggle-btn" onclick="exportMyLocations()" style="margin-right: auto;" title="把所有釣點（名稱、座標、設定）匯出成一段文字">📤 匯出全部釣點</button>
                 <button class="toggle-btn" onclick="resetCurrentConfig()">🔄 恢復此釣點預設值</button>
                 <button class="add-btn" onclick="saveCurrentConfig()">💾 儲存此釣點設定</button>
+                </div>
             </div>
-        </div>
     </div>
 </div>
 
@@ -3945,6 +4000,78 @@
         }
     }
 
+    // ===== 2026-12-12 ⚙️ 顯示選單：兩張門檻卡片要不要顯示（記在這台裝置，預設不顯示） =====
+    const PANEL_VISIBILITY_KEY = 'haikuang_panel_visibility_v1';
+
+    function togglePanelMenu(event) {
+        event?.stopPropagation();
+        const menu = document.getElementById('panelMenu');
+        const btn = document.getElementById('panelMenuBtn');
+        if (!menu) return;
+        menu.hidden = !menu.hidden;
+        btn?.setAttribute('aria-expanded', String(!menu.hidden));
+    }
+
+    document.addEventListener('click', e => {
+        const menu = document.getElementById('panelMenu');
+        if (menu && !menu.hidden && !e.target.closest('.panel-menu-wrap')) {
+            menu.hidden = true;
+            document.getElementById('panelMenuBtn')?.setAttribute('aria-expanded', 'false');
+        }
+    });
+
+    // save=true：從勾選框改變而來，要存起來；save=false：開網頁時套用上次的選擇。
+    function applyPanelVisibility(save) {
+        const commonBox = document.getElementById('showCommonConfigCard');
+        const modeBox = document.getElementById('showModeConfigCard');
+        if (!commonBox || !modeBox) return;
+        if (save) {
+            localStorage.setItem(PANEL_VISIBILITY_KEY, JSON.stringify({ common: commonBox.checked, mode: modeBox.checked }));
+        } else {
+            let saved = {};
+            try { saved = JSON.parse(localStorage.getItem(PANEL_VISIBILITY_KEY) || '{}') || {}; } catch (e) { saved = {}; }
+            commonBox.checked = saved.common === true;
+            modeBox.checked = saved.mode === true;
+        }
+        document.getElementById('commonConfigCard').hidden = !commonBox.checked;
+        document.getElementById('modeConfigCard').hidden = !modeBox.checked;
+        document.getElementById('configBox').hidden = !commonBox.checked && !modeBox.checked;
+        if (commonBox.checked || modeBox.checked) loadConfigToUI();
+    }
+
+    // ===== 2026-12-12 綜合評估結果：彈出視窗 =====
+    function openEvalModal() {
+        const modal = document.getElementById('evalModal');
+        if (!modal) return;
+        modal.hidden = false;
+        document.body.classList.add('eval-modal-open');
+    }
+
+    function closeEvalModal() {
+        const modal = document.getElementById('evalModal');
+        if (!modal) return;
+        modal.hidden = true;
+        document.body.classList.remove('eval-modal-open');
+    }
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeEvalModal();
+    });
+
+    // 依安全評估結果更新按鈕：不建議（紅燈）時按鈕反白成紅色。
+    function updateEvalButton() {
+        const btn = document.getElementById('evalPopupBtn');
+        const supBox = document.getElementById('supBox');
+        if (!btn || !supBox) return;
+        const state = ['danger', 'warning', 'success', 'info'].find(c => supBox.classList.contains(c)) || 'info';
+        const label = { danger: '❌ 不建議・查看評估', warning: '⚠️ 注意・查看評估', success: '✅ 可出海・查看評估', info: 'ℹ️ 查看評估' }[state];
+        btn.textContent = label;
+        btn.classList.toggle('eval-danger', state === 'danger');
+        const title = document.getElementById('resultCardTitle')?.textContent;
+        const modalTitle = document.getElementById('evalModalTitle');
+        if (title && modalTitle) modalTitle.textContent = title;
+    }
+
     function toggleConfigBox() {
         const configBox = document.getElementById('configBox');
         const toggleBtn = document.getElementById('toggleConfigBoxBtn');
@@ -4091,7 +4218,7 @@
         document.getElementById('customSpotName').value = loc.name.replace('📍 ', '');
         syncMapSpotNameInput();
 
-        document.getElementById('configLocationName').textContent = loc.name;
+        document.querySelectorAll('.config-location-name').forEach(el => { el.textContent = loc.name; });
         document.getElementById('cfg_sup_maxWave').value = loc.config?.sup_maxWave ?? DEFAULT_CONFIG.sup_maxWave;
         document.getElementById('cfg_sup_maxPeriod').value = loc.config?.sup_maxPeriod ?? DEFAULT_CONFIG.sup_maxPeriod;
         document.getElementById('cfg_sup_maxWind').value = loc.config?.sup_maxWind ?? DEFAULT_CONFIG.sup_maxWind;
@@ -4172,8 +4299,7 @@
         setupEnforceCheckboxes();
         const modeKey = document.getElementById('activityMode').value;
         const cfg = myLocations[currentLocationKey]?.config;
-        const modeLabel = document.getElementById('enforceModeLabel');
-        if (modeLabel) modeLabel.textContent = modeKey === 'sup' ? 'SUP' : '船釣';
+        document.querySelectorAll('.enforce-mode-label').forEach(el => { el.textContent = modeKey === 'sup' ? 'SUP' : '船釣'; });
         document.querySelectorAll('#configBox [data-enforce]').forEach(row => {
             const on = isEnforced(cfg, modeKey, row.dataset.enforce);
             const box = row.querySelector('.enforce-check');
@@ -4326,10 +4452,6 @@
         localStorage.setItem(DISPLAY_FONT_PREFERENCES_KEY, JSON.stringify(sharedDisplayFontPreferences));
         saveMyLocations();
         updateDashboard();
-        const configBox = document.getElementById('configBox');
-        const configBtn = document.getElementById('toggleConfigBoxBtn');
-        if (configBox) configBox.style.display = 'none';
-        if (configBtn) configBtn.textContent = '⚙️';
         alert(`✅ 已儲存 ${loc.name} 的專屬評估門檻！`);
     }
 
@@ -5000,23 +5122,13 @@
         // initMap() 改到第一次「展開地圖」時才執行（地圖預設隱藏）。
 
         const dateSelector = document.getElementById('dateSelector');
-        const departureTitle = document.querySelector('#dateCard .compact-section-title');
-        const activityModeControl = document.querySelector('#dateCard .compact-activity-row');
-        if (departureTitle && activityModeControl) departureTitle.appendChild(activityModeControl);
         ['cfg_display_dateFontScale', 'cfg_display_forecastFontScale'].forEach(id => {
             const row = document.getElementById(id)?.closest('.config-row');
             if (row) row.style.setProperty('display', 'none', 'important');
         });
-        const boatHeader = document.querySelector('#boatBox > div:first-child > div:first-child');
-        if (boatHeader && !document.getElementById('toggleBoatBoxBtn')) {
-            const button = document.createElement('button');
-            button.id = 'toggleBoatBoxBtn';
-            button.className = 'toggle-btn boat-collapse-btn';
-            button.type = 'button';
-            button.onclick = toggleBoatBox;
-            boatHeader.appendChild(button);
-        }
-        setBoatCollapsed(savedDashboardPreferences?.boatCollapsed === true);
+        // 2026-12-12 拿掉搭船作釣的「隱藏」按鈕，一律展開；兩張門檻卡片改由 ⚙️ 勾選顯示。
+        setBoatCollapsed(false);
+        applyPanelVisibility(false);
         dateSelector.innerHTML = '';
         dates.forEach((d, idx) => {
             const btn = document.createElement('button');
@@ -5872,6 +5984,7 @@
         boatBadge.textContent = boatResult.status.text;
         document.getElementById('boatScoreText').textContent = boatResult.totalScore === null ? '--' : `${boatResult.totalScore} 分`;
         document.getElementById('boatRating').textContent = boatResult.status.rating;
+        updateEvalButton();
 
         const scoreText = (v) => v === null || v === undefined ? '--' : `${v}分`;
         document.getElementById('scoreTide').textContent = scoreText(boatResult.details.tideScore);
