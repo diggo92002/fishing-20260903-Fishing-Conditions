@@ -2115,14 +2115,19 @@
         body.app-shell.desktop-version #forecastTable td { padding-left: 10px; padding-right: 10px; }
         body.app-shell.mobile-version #forecastTable td { padding-left: 4px; padding-right: 4px; }
         body.app-shell.mobile-version #forecastTable .fish-icons { display: block; font-size: 0.6rem; line-height: 1.2; }
-        /* 用 background-image 疊一層，不蓋掉風浪的紅黃綠背景色 */
-        #forecastTable td.session-hour {
-            background-image: linear-gradient(rgba(56, 189, 248, 0.16), rgba(56, 189, 248, 0.16));
-        }
-        #forecastTable tr.time-step-row td.session-hour {
-            color: var(--accent-blue);
-            font-weight: bold;
-        }
+        /* 2026-12-12 卡控勾選 */
+        .enforce-legend { margin-top: 4px; font-size: 0.6rem; color: var(--text-muted); }
+        #configBox .enforce-check { width: 1.1em; height: 1.1em; margin: 0 6px 0 0; vertical-align: -0.15em; accent-color: var(--accent-blue); cursor: pointer; }
+        #configBox [data-enforce] > label { cursor: pointer; }
+        #configBox .config-row.enforce-off > label { color: var(--text-muted); text-decoration: line-through; }
+        #configBox .config-row.enforce-off > :is(input[type="number"], select) { opacity: 0.4; }
+        /* 2026-12-12 座釣時段：外圍一圈淡黃色框，不改底色 */
+        #forecastTable { --session-frame: 2px solid #fde68a; }
+        #forecastTable tr:first-child td.session-hour { border-top: var(--session-frame); }
+        #forecastTable tr:last-child td.session-hour { border-bottom: var(--session-frame); }
+        #forecastTable td.session-start { border-left: var(--session-frame); }
+        #forecastTable td.session-end { border-right: var(--session-frame); }
+        #forecastTable tr.time-step-row td.session-hour { color: #fde68a; font-weight: bold; }
 
         /* ===== 2026-12-12 電腦版（簡單版）=====
            螢幕寬度 > 768px 時 body 會拿掉 mobile-version、加上 desktop-version（見 <body> 開頭的程式）。
@@ -2443,6 +2448,7 @@
         <div id="configBox" style="display: none; margin-top: 20px; border-top: 1px dashed var(--border-color); paddingTop: 15px;">
             <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
                 正在設定：<b id="configLocationName" style="color: var(--accent-blue);">-</b> 的安全與咬況評估參數（已自動對應至目前選定的活動模式）
+                <div class="enforce-legend">☑ 勾選＝卡控（列入安全判斷）；取消勾選＝完全忽略。目前設定的是 <b id="enforceModeLabel">SUP</b>（每個釣點的 SUP 與船釣分開），勾選後立即生效。</div>
             </div>
 
             <div class="config-grid">
@@ -2460,15 +2466,15 @@
                                 <option value="off">忽略，不影響安全卡</option>
                             </select>
                         </div>
-                        <div class="config-row">
+                        <div class="config-row" data-enforce="visibilityDanger">
                             <label>能見度危險值 (km):</label>
                             <input type="number" id="cfg_safety_visibilityDanger" min="0" step="0.1" value="1.0">
                         </div>
-                        <div class="config-row">
+                        <div class="config-row" data-enforce="visibilityWarn">
                             <label>能見度警戒值 (km):</label>
                             <input type="number" id="cfg_safety_visibilityWarn" min="0" step="0.1" value="3.0">
                         </div>
-                        <div class="config-row">
+                        <div class="config-row" data-enforce="thunder">
                             <label>雷雨模式觸發:</label>
                             <select id="cfg_safety_thunderAction">
                                 <option value="danger">紅燈／安全否決</option>
@@ -2476,15 +2482,15 @@
                                 <option value="off">關閉此項判斷</option>
                             </select>
                         </div>
-                        <div class="config-row">
+                        <div class="config-row" data-enforce="opposition">
                             <label>風流對沖角度警戒 (°):</label>
                             <input type="number" id="cfg_safety_oppositionAngle" min="0" max="180" step="5" value="135">
                         </div>
-                        <div class="config-row">
+                        <div class="config-row" data-enforce-group="opposition">
                             <label>風流對沖最低風速 (kt):</label>
                             <input type="number" id="cfg_safety_oppositionMinWind" min="0" step="0.5" value="8.0">
                         </div>
-                        <div class="config-row">
+                        <div class="config-row" data-enforce-group="opposition">
                             <label>風流對沖最低洋流 (kt):</label>
                             <input type="number" id="cfg_safety_oppositionMinCurrent" min="0" step="0.1" value="0.5">
                         </div>
@@ -2521,35 +2527,35 @@
                 <!-- SUP 設定區塊 -->
                 <div class="config-section" id="supConfigSection">
                     <div class="config-section-title">🏄 SUP 安全警示上限門檻</div>
-                    <div class="config-row">
+                    <div class="config-row" data-enforce="wave">
                         <label>最大浪高上限 (m):</label>
                         <input type="number" id="cfg_sup_maxWave" step="0.1" value="0.8">
                     </div>
-                    <div class="config-row">
+                    <div class="config-row" data-enforce="period">
                         <label>最大涌浪週期上限 (秒):</label>
                         <input type="number" id="cfg_sup_maxPeriod" step="0.5" value="10.0">
                     </div>
-                    <div class="config-row">
+                    <div class="config-row" data-enforce="wind">
                         <label>最大風速上限 (kt):</label>
                         <input type="number" id="cfg_sup_maxWind" step="0.5" value="11.5">
                     </div>
-                    <div class="config-row">
+                    <div class="config-row" data-enforce="gust">
                         <label>最大陣風上限 (kt):</label>
                         <input type="number" id="cfg_sup_maxGust" step="0.5" value="16.5">
                     </div>
-                    <div class="config-row">
+                    <div class="config-row" data-enforce="current">
                         <label>最大海流上限 (kt):</label>
                         <input type="number" id="cfg_sup_maxCurrent" step="0.1" value="0.5">
                     </div>
-                    <div class="config-row">
+                    <div class="config-row" data-enforce="offshore">
                         <label>外海方向角度 (°，空白不判斷):</label>
                         <input type="number" id="cfg_sup_offshoreBearing" min="0" max="359" step="1" placeholder="例：90=向東外海">
                     </div>
-                    <div class="config-row">
+                    <div class="config-row" data-enforce-group="offshore">
                         <label>離岸風方向容許角 (±°):</label>
                         <input type="number" id="cfg_sup_offshoreTolerance" min="0" max="90" step="5" value="45">
                     </div>
-                    <div class="config-row">
+                    <div class="config-row" data-enforce-group="offshore">
                         <label>離岸風最低風速 (kt):</label>
                         <input type="number" id="cfg_sup_offshoreMinWind" min="0" step="0.5" value="6.0">
                     </div>
@@ -2562,11 +2568,11 @@
                         <label>流速警戒界線（表格／魚情）(kt):</label>
                         <input type="number" id="cfg_boat_currentWarn" step="0.1" value="2.0">
                     </div>
-                    <div class="config-row">
+                    <div class="config-row" data-enforce="current">
                         <label>船釣安全流速上限 (kt):</label>
                         <input type="number" id="cfg_boat_currentDanger" step="0.1" value="3.0">
                     </div>
-                    <div class="config-row">
+                    <div class="config-row" data-enforce="wind">
                         <label>船釣安全風速上限 (kt):</label>
                         <input type="number" id="cfg_boat_windWarn" step="0.5" value="13.5">
                     </div>
@@ -2574,15 +2580,15 @@
                         <label>風速危險界線（表格／魚情）(kt):</label>
                         <input type="number" id="cfg_boat_windDanger" step="0.5" value="19.5">
                     </div>
-                    <div class="config-row">
+                    <div class="config-row" data-enforce="wave">
                         <label>最大浪高上限 (m):</label>
                         <input type="number" id="cfg_boat_maxWave" min="0" step="0.1" value="1.5">
                     </div>
-                    <div class="config-row">
+                    <div class="config-row" data-enforce="period">
                         <label>長週期涌浪警戒 (秒):</label>
                         <input type="number" id="cfg_boat_maxPeriod" min="0" step="0.5" value="12.0">
                     </div>
-                    <div class="config-row">
+                    <div class="config-row" data-enforce="gust">
                         <label>最大陣風上限 (kt):</label>
                         <input type="number" id="cfg_boat_maxGust" min="0" step="0.5" value="22.0">
                     </div>
@@ -4143,7 +4149,57 @@
         });
     }
 
+    // 2026-12-12 卡控勾選：每個釣點、SUP 與船釣分開。存在 config.enforce_sup／config.enforce_boat，
+    // 只記「取消勾選」的項目（false）；沒記錄＝勾選，所以舊資料的行為完全不變。
+    function isEnforced(cfg, modeKey, rule) {
+        return cfg?.[`enforce_${modeKey}`]?.[rule] !== false;
+    }
+
+    function setupEnforceCheckboxes() {
+        document.querySelectorAll('#configBox [data-enforce]').forEach(row => {
+            if (row.querySelector('.enforce-check')) return;
+            const label = row.querySelector('label');
+            const box = document.createElement('input');
+            box.type = 'checkbox';
+            box.className = 'enforce-check';
+            box.title = '勾選＝卡控（列入安全判斷）；取消＝完全忽略';
+            box.addEventListener('change', () => setEnforce(row.dataset.enforce, box.checked));
+            label.prepend(box);
+        });
+    }
+
+    function refreshEnforceCheckboxes() {
+        setupEnforceCheckboxes();
+        const modeKey = document.getElementById('activityMode').value;
+        const cfg = myLocations[currentLocationKey]?.config;
+        const modeLabel = document.getElementById('enforceModeLabel');
+        if (modeLabel) modeLabel.textContent = modeKey === 'sup' ? 'SUP' : '船釣';
+        document.querySelectorAll('#configBox [data-enforce]').forEach(row => {
+            const on = isEnforced(cfg, modeKey, row.dataset.enforce);
+            const box = row.querySelector('.enforce-check');
+            if (box) box.checked = on;
+            row.classList.toggle('enforce-off', !on);
+        });
+        document.querySelectorAll('#configBox [data-enforce-group]').forEach(row => {
+            row.classList.toggle('enforce-off', !isEnforced(cfg, modeKey, row.dataset.enforceGroup));
+        });
+    }
+
+    function setEnforce(rule, checked) {
+        const loc = myLocations[currentLocationKey];
+        if (!loc) return;
+        const modeKey = document.getElementById('activityMode').value;
+        const key = `enforce_${modeKey}`;
+        loc.config = loc.config || { ...DEFAULT_CONFIG };
+        const next = { ...(loc.config[key] || {}) };
+        if (checked) delete next[rule]; else next[rule] = false;
+        loc.config[key] = next;
+        saveMyLocations();
+        updateDashboard();
+    }
+
     function updateConfigViewMode() {
+        refreshEnforceCheckboxes();
         const modeKey = document.getElementById('activityMode').value;
         const supSec = document.getElementById('supConfigSection');
         const boatSec = document.getElementById('boatConfigSection');
@@ -4232,7 +4288,11 @@
             const n = parseFloat(document.getElementById(id).value);
             return Number.isFinite(n) ? n : fallback;
         };
+        const previousConfig = loc.config || {};
         loc.config = {
+            // 卡控勾選另外即時儲存，這裡原樣保留，避免按「儲存」時被洗掉。
+            ...(previousConfig.enforce_sup ? { enforce_sup: previousConfig.enforce_sup } : {}),
+            ...(previousConfig.enforce_boat ? { enforce_boat: previousConfig.enforce_boat } : {}),
             sup_maxWave: readNum('cfg_sup_maxWave', DEFAULT_CONFIG.sup_maxWave),
             sup_maxPeriod: readNum('cfg_sup_maxPeriod', DEFAULT_CONFIG.sup_maxPeriod),
             sup_maxWind: readNum('cfg_sup_maxWind', DEFAULT_CONFIG.sup_maxWind),
@@ -4324,20 +4384,35 @@
         }
     }
 
-    function getWeatherIcon(code, hour, apiIsDay = null) {
+    function getWeatherIcon(code, hour, apiIsDay = null, extra = {}) {
         // 沒有天氣資料時不要預設顯示晴天。
         if (code === null || code === undefined) return '--';
         const isDay = apiIsDay !== null ? Number(apiIsDay) === 1 : (hour >= 6 && hour < 18);
         if (code === 0) return isDay ? '☀️' : '🌙';          
         if (code === 1) return isDay ? '🌤️' : '🌙';         
-        if (code === 2) return '⛅';                         
+        // 2026-12-12 晚上不顯示太陽：晴時多雲改 ☁️，毛毛雨／陣雨改 🌧️。
+        if (code === 2) return isDay ? '⛅' : '☁️';                         
         if (code === 3) return '☁️';                        
-        if ([45, 48].includes(code)) return '🌫️';          
-        if ([51, 53, 55].includes(code)) return '🌦️';      
+        // 2026-12-12 霧（45、48）不顯示 🌫️（Windows 上是一團白），改依同一小時的降水量、雲量判斷晴或雨。
+        if ([45, 48].includes(code)) {
+            // null／undefined 代表沒資料，不能當成 0。
+            const toNum = v => (v === null || v === undefined || v === '') ? NaN : Number(v);
+            const precip = toNum(extra.precip);
+            const cloud = toNum(extra.cloud);
+            if (Number.isFinite(precip) && precip >= 0.1) return '🌧️';
+            if (Number.isFinite(cloud) && cloud < 30) return isDay ? '☀️' : '🌙';
+            if (Number.isFinite(cloud) && cloud < 70) return isDay ? '⛅' : '☁️';
+            return '☁️';
+        }
+        if ([51, 53, 55].includes(code)) return isDay ? '🌦️' : '🌧️';      
         if ([61, 63, 65].includes(code)) return '🌧️';      
-        if ([80, 81, 82].includes(code)) return '🌦️';      
+        if ([80, 81, 82].includes(code)) return isDay ? '🌦️' : '🌧️';      
         if ([95].includes(code)) return '⛈️';               
-        return isDay ? '☀️' : '🌙';
+        // 2026-12-12 補上原本沒列到的 WMO 天氣代碼；沒列到的顯示 --，不再預設成晴天。
+        if ([96, 99].includes(code)) return '⛈️';           // 雷雨伴隨冰雹
+        if ([56, 57, 66, 67].includes(code)) return '🌧️';   // 凍毛毛雨、凍雨
+        if ([71, 73, 75, 77, 85, 86].includes(code)) return '🌨️'; // 雪、雪粒、陣雪
+        return '--';
     }
 
     function getWindDirectionText(deg) {
@@ -4867,7 +4942,7 @@
                 dayData.push({
                     time: `${String(h).padStart(2, '0')}:00`,
                     hour: h,
-                    weather: getWeatherIcon(weatherCode, h, apiIsDay),
+                    weather: getWeatherIcon(weatherCode, h, apiIsDay, { precip, cloud: cloudTotal }),
                     weatherCode: weatherCode,
                     wave: isFiniteNumber(waveHeight) ? parseFloat(waveHeight.toFixed(1)) : null,
                     wind: isFiniteNumber(windSpeed) ? parseFloat(windSpeed.toFixed(1)) : null,
@@ -5039,6 +5114,8 @@
 
     function getParameterLevelClass(key, val, modeKey, cfg) {
         if (typeof val !== 'number') return '';
+        const enforceRule = { wind: 'wind', gust: 'gust', wave: 'wave', period: 'period', current: 'current', tideCurrent: 'current' }[key];
+        if (enforceRule && !isEnforced(cfg, modeKey, enforceRule)) return '';
 
         if (modeKey === 'sup') {
             if (key === 'wind') {
@@ -5412,12 +5489,21 @@
             }
             let html = `<th class="first-col">${r.label}</th>`;
             
-            displayData.forEach(d => {
+            const isInSession = item => {
+                const h = item?.displayHour ?? item?.hour;
+                return h !== undefined && h >= startHour && h <= endHour;
+            };
+            displayData.forEach((d, idx) => {
                 const displayHour = d.displayHour ?? d.hour;
                 const inSession = displayHour >= startHour && displayHour <= endHour;
                 let levelClass = getParameterLevelClass(r.key, d[r.key], modeKey, cfg);
-                // 座釣區間模式維持原本的藍框；24 小時模式改用淡藍底標出座釣時段。
-                let highlightClass = inSession ? (showFullDayForecast ? 'session-hour' : 'highlight') : '';
+                // 2026-12-12 座釣時段改成外圍一圈淡黃色框（不改底色），兩種模式都一樣。
+                let highlightClass = '';
+                if (inSession) {
+                    highlightClass = 'session-hour';
+                    if (!isInSession(displayData[idx - 1])) highlightClass += ' session-start';
+                    if (!isInSession(displayData[idx + 1])) highlightClass += ' session-end';
+                }
 
                 let cellValue = r.key === 'time'
                     ? (d.tableTime || d.time)
@@ -5679,15 +5765,16 @@
         const oppositionAngle = Number(cfg.safety_oppositionAngle ?? DEFAULT_CONFIG.safety_oppositionAngle);
         const oppositionMinWind = Number(cfg.safety_oppositionMinWind ?? DEFAULT_CONFIG.safety_oppositionMinWind);
         const oppositionMinCurrent = Number(cfg.safety_oppositionMinCurrent ?? DEFAULT_CONFIG.safety_oppositionMinCurrent);
+        const on = rule => isEnforced(cfg, modeKey, rule);
 
         // 第一層：安全否決／明顯超標。所有觸發門檻均來自齒輪設定。
-        if (hasThunderRisk && thunderAction === 'danger') dangerReasons.push('⚡ 雷雨模式提示：評估窗口內出現 WMO 雷雨代碼');
-        if (visibilityEnabled && minVisibility !== null && minVisibility < visibilityDanger) dangerReasons.push(`🌫️ 預報能見度過低 < ${visibilityDanger} km (${minVisibility.toFixed(1)} km)`);
-        if (maxWave !== null && maxWave > limitWave) dangerReasons.push(`波浪超標 > ${limitWave}m (${maxWave.toFixed(1)}m)`);
-        if (maxWind !== null && maxWind > limitWind) dangerReasons.push(`風速超標 > ${limitWind} kt (${maxWind.toFixed(1)} kt)`);
-        if (maxGust !== null && maxGust > limitGust) dangerReasons.push(`陣風超標 > ${limitGust} kt (${maxGust.toFixed(1)} kt)`);
-        if (maxCurrent !== null && maxCurrent > limitCurrent) dangerReasons.push(`洋流超標 > ${limitCurrent} kt (${maxCurrent.toFixed(1)} kt)`);
-        if (modeKey === 'sup' && maxPeriod !== null && maxPeriod > limitPeriod) {
+        if (on('thunder') && hasThunderRisk && thunderAction === 'danger') dangerReasons.push('⚡ 雷雨模式提示：評估窗口內出現 WMO 雷雨代碼');
+        if (on('visibilityDanger') && visibilityEnabled && minVisibility !== null && minVisibility < visibilityDanger) dangerReasons.push(`🌫️ 預報能見度過低 < ${visibilityDanger} km (${minVisibility.toFixed(1)} km)`);
+        if (on('wave') && maxWave !== null && maxWave > limitWave) dangerReasons.push(`波浪超標 > ${limitWave}m (${maxWave.toFixed(1)}m)`);
+        if (on('wind') && maxWind !== null && maxWind > limitWind) dangerReasons.push(`風速超標 > ${limitWind} kt (${maxWind.toFixed(1)} kt)`);
+        if (on('gust') && maxGust !== null && maxGust > limitGust) dangerReasons.push(`陣風超標 > ${limitGust} kt (${maxGust.toFixed(1)} kt)`);
+        if (on('current') && maxCurrent !== null && maxCurrent > limitCurrent) dangerReasons.push(`洋流超標 > ${limitCurrent} kt (${maxCurrent.toFixed(1)} kt)`);
+        if (on('period') && modeKey === 'sup' && maxPeriod !== null && maxPeriod > limitPeriod) {
             dangerReasons.push(`長週期涌浪 > ${limitPeriod}秒 (${maxPeriod.toFixed(1)}s)`);
         }
 
@@ -5701,20 +5788,20 @@
         }
 
         // 第二層：注意項目，不單獨判定為紅燈；相關門檻亦可設定。
-        if (hasThunderRisk && thunderAction === 'warning') {
+        if (on('thunder') && hasThunderRisk && thunderAction === 'warning') {
             warningReasons.push('⚡ 雷雨模式提示：評估窗口內出現 WMO 雷雨代碼');
         }
-        if (modeKey === 'boat' && maxPeriod !== null && maxPeriod > limitPeriod) {
+        if (on('period') && modeKey === 'boat' && maxPeriod !== null && maxPeriod > limitPeriod) {
             warningReasons.push(`🌊 長週期涌浪 > ${limitPeriod}秒 (${maxPeriod.toFixed(1)}s)，需合併浪高與現場海況判讀`);
         }
-        if (visibilityEnabled && minVisibility !== null && minVisibility >= visibilityDanger && minVisibility < visibilityWarn) {
+        if (on('visibilityWarn') && visibilityEnabled && minVisibility !== null && minVisibility >= (on('visibilityDanger') ? visibilityDanger : 0) && minVisibility < visibilityWarn) {
             warningReasons.push(`🌫️ 預報能見度偏低 < ${visibilityWarn} km (${minVisibility.toFixed(1)} km)`);
         }
-        if (maxOpposition !== null && maxOpposition >= oppositionAngle && oppositionSample && Number(oppositionSample.wind) >= oppositionMinWind && Number(oppositionSample.current) >= oppositionMinCurrent) {
+        if (on('opposition') && maxOpposition !== null && maxOpposition >= oppositionAngle && oppositionSample && Number(oppositionSample.wind) >= oppositionMinWind && Number(oppositionSample.current) >= oppositionMinCurrent) {
             warningReasons.push(`↔️ 風流明顯對沖 ${Math.round(maxOpposition)}°（門檻 ${oppositionAngle}°；風 ${Number(oppositionSample.wind).toFixed(1)} kt／洋流 ${Number(oppositionSample.current).toFixed(1)} kt）`);
         }
 
-        if (modeKey === 'sup') {
+        if (modeKey === 'sup' && on('offshore')) {
             const offshoreBearing = cfg.sup_offshoreBearing === null || cfg.sup_offshoreBearing === undefined || cfg.sup_offshoreBearing === ''
                 ? null : Number(cfg.sup_offshoreBearing);
             if (Number.isFinite(offshoreBearing)) {
