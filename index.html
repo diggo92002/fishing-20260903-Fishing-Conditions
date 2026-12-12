@@ -2108,6 +2108,13 @@
             min-height: 30px !important;
             font-size: 0.66rem !important;
         }
+        /* 2026-12-12 隱藏資料來源標籤（ECMWF／NOAA／模式海面高度），手機與電腦都不顯示 */
+        #forecastCard .model-badges { display: none !important; }
+        /* 2026-12-12 逐時表格不再撐滿整個寬度：欄寬依內容，時段少時不會每格拉很寬 */
+        #forecastTable { width: auto !important; }
+        body.app-shell.desktop-version #forecastTable td { padding-left: 10px; padding-right: 10px; }
+        body.app-shell.mobile-version #forecastTable td { padding-left: 4px; padding-right: 4px; }
+        body.app-shell.mobile-version #forecastTable .fish-icons { display: block; font-size: 0.6rem; line-height: 1.2; }
         /* 用 background-image 疊一層，不蓋掉風浪的紅黃綠背景色 */
         #forecastTable td.session-hour {
             background-image: linear-gradient(rgba(56, 189, 248, 0.16), rgba(56, 189, 248, 0.16));
@@ -2120,6 +2127,9 @@
         /* ===== 2026-12-12 電腦版（簡單版）=====
            螢幕寬度 > 768px 時 body 會拿掉 mobile-version、加上 desktop-version（見 <body> 開頭的程式）。
            這裡只修電腦版跑版的地方，其他沿用原本的基本樣式。 */
+        /* 2026-12-12 電腦版加寬＋字縮小：基準字級 160% → 130%，內容最寬 980px → 1400px */
+        html.desktop-version { font-size: 130%; }
+        body.app-shell.desktop-version .container { max-width: 1400px; }
         /* SUP 安全評估數值：原本擠成一排，改成每列 2 格（卡片只有半個畫面寬） */
         body.app-shell.desktop-version .risk-metrics {
             display: grid;
@@ -2162,6 +2172,8 @@
         function applyLayout() {
             document.body.classList.toggle('mobile-version', mq.matches);
             document.body.classList.toggle('desktop-version', !mq.matches);
+            // <html> 也加標記，電腦版的基準字級才能單獨調整。
+            document.documentElement.classList.toggle('desktop-version', !mq.matches);
         }
         applyLayout();
         if (mq.addEventListener) mq.addEventListener('change', applyLayout);
@@ -2578,6 +2590,7 @@
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px;">
+                <button class="toggle-btn" onclick="exportMyLocations()" style="margin-right: auto;" title="把所有釣點（名稱、座標、設定）匯出成一段文字">📤 匯出全部釣點</button>
                 <button class="toggle-btn" onclick="resetCurrentConfig()">🔄 恢復此釣點預設值</button>
                 <button class="add-btn" onclick="saveCurrentConfig()">💾 儲存此釣點設定</button>
             </div>
@@ -3176,9 +3189,18 @@
             try { myLocations = JSON.parse(saved); } catch (e) { myLocations = {}; }
         }
         
+        // 2026-12-12 預設釣點：只在這台裝置還沒存過任何釣點時使用，已有釣點的裝置不受影響。
+        // 座標要跟 scripts/fetch_conditions.py 的 SPOTS 一致（累積紀錄用同一組座標）。
+        // config 只寫跟 DEFAULT_CONFIG 不同的項目。
+        const DEFAULT_LOCATIONS = [
+            { id: 'longdong', name: '📍 龍洞', lat: 25.115, lon: 121.9185, config: { sup_maxWave: 1.2, boat_maxPeriod: 11 } },
+            { id: 'longfeng', name: '📍 龍鳳漁港', lat: 24.6853, lon: 120.8287, config: { sup_maxWave: 0.4, boat_maxWave: 0.9, safety_visibilityAction: 'off' } },
+            { id: 'keelungyu', name: '📍 基隆嶼', lat: 25.1745, lon: 121.779, config: {} }
+        ];
         if (Object.keys(myLocations).length === 0) {
-            myLocations['longdong'] = { id: 'longdong', name: '📍 龍洞', lat: 25.122, lon: 121.922, config: { ...DEFAULT_CONFIG } };
-            myLocations['shenao'] = { id: 'shenao', name: '📍 深澳岬角', lat: 25.135, lon: 121.825, config: { ...DEFAULT_CONFIG } };
+            DEFAULT_LOCATIONS.forEach(loc => {
+                myLocations[loc.id] = { ...loc, config: { ...DEFAULT_CONFIG, ...loc.config } };
+            });
         }
 
         Object.keys(myLocations).forEach(key => {
@@ -3299,6 +3321,64 @@
         if (!boatBox) return;
         setBoatCollapsed(!boatBox.classList.contains('boat-collapsed'));
         saveDashboardPreferences();
+    }
+
+    // 2026-12-12 匯出全部釣點：名稱、座標、每個釣點的設定，顯示成文字可複製或下載。
+    function exportMyLocations() {
+        const now = new Date();
+        const taipei = new Intl.DateTimeFormat('sv-SE', {
+            timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', hour12: false
+        }).format(now); // 例：2026-12-12 21:30
+        const payload = {
+            exported_at: taipei.replace(' ', 'T') + '+08:00',
+            count: Object.keys(myLocations).length,
+            locations: myLocations
+        };
+        const text = JSON.stringify(payload, null, 2);
+
+        document.getElementById('exportLocationsDialog')?.remove();
+        const overlay = document.createElement('div');
+        overlay.id = 'exportLocationsDialog';
+        overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;';
+        overlay.innerHTML = `
+            <div class="card" style="width:100%;max-width:640px;max-height:90vh;display:flex;flex-direction:column;gap:8px;">
+                <div class="card-title">📤 匯出全部釣點（共 ${payload.count} 個）</div>
+                <div style="font-size:0.66rem;color:var(--text-muted);">按「複製」後貼給 Claude，或按「下載檔案」存成 JSON。</div>
+                <textarea id="exportLocationsText" readonly style="flex:1;min-height:240px;width:100%;box-sizing:border-box;background:#0f172a;color:var(--text-color);border:1px solid var(--border-color);border-radius:6px;font-family:Consolas,monospace;font-size:0.6rem;padding:8px;"></textarea>
+                <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+                    <span id="exportLocationsStatus" style="margin-right:auto;align-self:center;font-size:0.66rem;color:var(--safe-color, #22c55e);"></span>
+                    <button type="button" class="toggle-btn" id="exportCopyBtn">複製</button>
+                    <button type="button" class="toggle-btn" id="exportDownloadBtn">下載檔案</button>
+                    <button type="button" class="toggle-btn" id="exportCloseBtn">關閉</button>
+                </div>
+            </div>`;
+        document.body.appendChild(overlay);
+        const textarea = overlay.querySelector('#exportLocationsText');
+        const status = overlay.querySelector('#exportLocationsStatus');
+        textarea.value = text;
+        overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+        overlay.querySelector('#exportCloseBtn').onclick = () => overlay.remove();
+        overlay.querySelector('#exportCopyBtn').onclick = async () => {
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch (e) {
+                textarea.select();
+                document.execCommand('copy');
+            }
+            status.textContent = '已複製';
+        };
+        overlay.querySelector('#exportDownloadBtn').onclick = () => {
+            const blob = new Blob([text], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `海況-釣點-${taipei.slice(0, 10).replace(/-/g, '')}.json`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            status.textContent = '已下載';
+        };
+        textarea.focus();
+        textarea.select();
     }
 
     function saveMyLocations() {
@@ -5368,6 +5448,12 @@
                         ? `<span class="inline-dir-arrow" title="潮流近似流向：${Math.round(Number(d.tideDir))}°" style="transform:rotate(${Number(d.tideDir)}deg);">↑</span>`
                         : '';
                     cellValue = `${d.tideCurrent ?? '--'} ${arrow}`;
+                }
+
+                // 2026-12-12 魚情指數拆成「圖示」和「分數」兩段，手機版可上下排，欄寬才不會被撐開。
+                if (r.key === 'fishIndex' && typeof cellValue === 'string') {
+                    const m = cellValue.match(/^(\S+)\s+(\d+)$/);
+                    if (m) cellValue = `<span class="fish-icons">${m[1]}</span> <span class="fish-score">${m[2]}</span>`;
                 }
 
                 let cellTitle = '';
