@@ -46,7 +46,7 @@
 
         /* 全站固定放大為 160%，不再提供個別字級調整。 */
         /* 統一字級階層（2026-12-12 起最小 0.6rem，約 15px）：0.6、0.66、0.72、0.78、0.85、0.92、1、1.2、1.4rem。 */
-        html { font-size: 160%; }
+        html { font-size: 145%; } /* 2026-12-12 手機版字再縮小一點（原 160%）；電腦版另設 130% */
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -2108,6 +2108,28 @@
             min-height: 30px !important;
             font-size: 0.66rem !important;
         }
+        /* 2026-12-13 手機版：兩格切換移到「預定出海時間」標題右邊（JS 搬移，加 range-in-title） */
+        body.app-shell.mobile-version #dateCard.range-in-title .time-control-row {
+            grid-template-areas: "start window ." !important;
+        }
+        body.app-shell.mobile-version #dateCard .compact-section-title .full-day-view-control {
+            width: auto !important;
+            margin: 0 0 0 auto !important;
+            flex: 0 0 auto;
+        }
+        body.app-shell.mobile-version #dateCard .compact-section-title .range-switch {
+            display: inline-flex;
+            width: auto;
+        }
+        body.app-shell.mobile-version #dateCard .compact-section-title .range-switch .toggle-btn {
+            flex: 0 0 auto;
+            min-width: 0;
+            height: 27px !important;
+            min-height: 27px !important;
+            padding: 2px 8px !important;
+            font-size: 0.6rem !important;
+        }
+        body.app-shell.mobile-version #dateCard .compact-section-title .range-switch .toggle-btn:not(.active) { font-weight: normal; }
         /* 2026-12-12 隱藏資料來源標籤（ECMWF／NOAA／模式海面高度），手機與電腦都不顯示 */
         #forecastCard .model-badges { display: none !important; }
         /* 2026-12-12 逐時表格不再撐滿整個寬度：欄寬依內容，時段少時不會每格拉很寬 */
@@ -2138,9 +2160,52 @@
         /* 2026-12-12 活動模式移到釣點選擇卡片：手機版單獨一行、不縮排 */
         body.app-shell.mobile-version #spotCard .compact-activity-row { margin-left: 0 !important; width: 100%; box-sizing: border-box; min-width: 0; }
         body.app-shell.mobile-version #spotCard .compact-activity-row select { width: 100%; min-width: 0; }
+        /* 2026-12-12 手機版門檻卡片：舊的雙欄規則是為原本單一設定框寫的，拆成兩張卡片後要改寫 */
+        body.app-shell.mobile-version #configBox > div.config-card:not([hidden]) {
+            display: block !important; font-size: inherit !important; line-height: normal;
+            margin: 0 0 8px 0 !important; gap: 0 !important;
+        }
+        body.app-shell.mobile-version #configBox .config-card-sub { font-size: 0.6rem; line-height: 1.3; margin-bottom: 6px; }
+        /* 門檻區改一欄：一列一個項目 */
+        body.app-shell.mobile-version #supConfigSection,
+        body.app-shell.mobile-version #boatConfigSection,
+        body.app-shell.mobile-version #commonSafetyConfigSection .common-config-body {
+            grid-template-columns: 1fr !important;
+            gap: 4px;
+        }
+        /* 每列：名稱在左、輸入框在右，中間不留空白；名稱太長自動換行 */
+        body.app-shell.mobile-version #configBox .config-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 40%;
+            align-items: center;
+            column-gap: 6px;
+            margin: 0;
+        }
+        body.app-shell.mobile-version #configBox .config-row label {
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+        /* 勾選框不要被「輸入框寬 100%」撐大 */
+        body.app-shell.mobile-version #configBox .config-row input.enforce-check {
+            width: 1.1em !important; height: 1.1em; min-height: 0; padding: 0; margin: 0 4px 0 0;
+        }
+        /* 匯出／恢復／儲存按鈕：兩欄排列 */
+        body.app-shell.mobile-version #configBox .config-actions {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px !important;
+            margin-top: 8px !important;
+        }
+        body.app-shell.mobile-version #configBox .config-actions button {
+            width: 100% !important; margin: 0 !important;
+            min-height: 31px; padding: 2px 5px; font-size: 0.6rem;
+        }
+        body.app-shell.mobile-version #configBox .config-actions button:last-child { grid-column: 1 / -1; }
         /* 2026-12-12 門檻設定卡片 */
         #configBox { display: flex; flex-direction: column; gap: 12px; }
         #configBox[hidden], .config-card[hidden] { display: none !important; }
+        /* 舊的手機規則（#configBox > div:last-child 等）會蓋掉隱藏，這條要比它們優先 */
+        body.app-shell #configBox > div.config-card[hidden] { display: none !important; }
         .config-card-sub { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 10px; }
         .config-card-sub b { color: var(--accent-blue); }
         #commonSafetyConfigSection .common-config-body { display: block !important; margin-top: 8px; }
@@ -2650,7 +2715,7 @@
                     </div>
                 </div>
 
-                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px; flex-wrap: wrap;">
+                <div class="config-actions" style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px; flex-wrap: wrap;">
                 <button class="toggle-btn" onclick="exportMyLocations()" style="margin-right: auto;" title="把所有釣點（名稱、座標、設定）匯出成一段文字">📤 匯出全部釣點</button>
                 <button class="toggle-btn" onclick="resetCurrentConfig()">🔄 恢復此釣點預設值</button>
                 <button class="add-btn" onclick="saveCurrentConfig()">💾 儲存此釣點設定</button>
@@ -5113,6 +5178,18 @@
         }
     }
 
+    function placeRangeSwitch() {
+        const card = document.getElementById('dateCard');
+        const ctrl = card?.querySelector('.full-day-view-control');
+        const title = card?.querySelector('.compact-section-title');
+        const windowDisplay = document.getElementById('windowDisplay');
+        if (!ctrl || !title || !windowDisplay) return;
+        const isMobile = window.matchMedia('(max-width: 768px)').matches;
+        if (isMobile && ctrl.parentNode !== title) title.appendChild(ctrl);
+        if (!isMobile && ctrl.parentNode === title) windowDisplay.parentNode.insertBefore(ctrl, windowDisplay);
+        card.classList.toggle('range-in-title', isMobile);
+    }
+
     function init() {
         loadMyLocations();
         loadDashboardPreferences();
@@ -5126,6 +5203,11 @@
             const row = document.getElementById(id)?.closest('.config-row');
             if (row) row.style.setProperty('display', 'none', 'important');
         });
+        // 2026-12-13 手機版把「座釣區間／24 小時」切換搬到「預定出海時間」標題右邊；電腦版放回時間列。
+        placeRangeSwitch();
+        const layoutMq = window.matchMedia('(max-width: 768px)');
+        if (layoutMq.addEventListener) layoutMq.addEventListener('change', placeRangeSwitch);
+        else layoutMq.addListener(placeRangeSwitch);
         // 2026-12-12 拿掉搭船作釣的「隱藏」按鈕，一律展開；兩張門檻卡片改由 ⚙️ 勾選顯示。
         setBoatCollapsed(false);
         applyPanelVisibility(false);

@@ -7,7 +7,7 @@
  *
  * 預報 API 回應仍然不經過 SW 快取，避免把舊海象當成即時資料（頁面自己有標示時間的快取）。
  */
-const CACHE_NAME = 'sunnyfish-shell-v7';
+const CACHE_NAME = 'sunnyfish-shell-v8';
 const NAV_TIMEOUT_MS = 3000;
 const APP_SHELL = [
   './',
