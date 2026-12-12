@@ -2108,6 +2108,8 @@
             min-height: 30px !important;
             font-size: 0.66rem !important;
         }
+        /* 2026-12-13 手機版：頁面最下面多留空白，最後一張卡片能捲到手機底部工具列上方，比較好點 */
+        body.app-shell.mobile-version .container { padding-bottom: 140px; }
         /* 2026-12-13 手機版：兩格切換移到「預定出海時間」標題右邊（JS 搬移，加 range-in-title） */
         body.app-shell.mobile-version #dateCard.range-in-title .time-control-row {
             grid-template-areas: "start window ." !important;
