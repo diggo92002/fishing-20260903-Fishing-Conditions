@@ -127,6 +127,11 @@ def telegram(token, method, params=None):
 
 
 def list_chats(token):
+    me = telegram(token, "getMe").get("result", {})
+    print(f"這個 token 是機器人 @{me.get('username')} 的")
+    hook = telegram(token, "getWebhookInfo").get("result", {})
+    if hook.get("url"):
+        print("這個機器人有設定 webhook，訊息會被別的地方收走，這裡讀不到。")
     result = telegram(token, "getUpdates").get("result", [])
     seen = {}
     for u in result:
@@ -135,7 +140,8 @@ def list_chats(token):
         if chat.get("id") is not None:
             seen[chat["id"]] = chat.get("first_name") or chat.get("title") or "（沒有名字）"
     if not seen:
-        print("最近 24 小時內沒有人按「開始」。請對機器人按「開始」或傳一句話，再執行一次。")
+        print("最近 24 小時內讀不到任何訊息。請對上面這個機器人傳一句話（例如 hi），馬上再執行一次。")
+        print("如果還是讀不到，可能有別的程式也在用這個 token 收訊息，把訊息先收走了。")
         return
     print("按過「開始」的人（名字：聊天編號）：")
     for cid, name in seen.items():
