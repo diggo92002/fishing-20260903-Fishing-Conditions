@@ -3,6 +3,7 @@
 
 條件（看今天起 5 天、每天 05:00–17:00，今天只看還沒過的小時）：
 - 龍洞：同一小時 龍洞浪高 < 1.2 m、龍鳳漁港浪高 < 0.5 m、龍洞湧浪週期 < 9 秒（沒資料或 0 算過）
+- 龍鳳漁港：浪高 ≤ 0.5 m、湧浪週期 < 10 秒（沒資料或 0 算過）
 - 基隆嶼：浪高 < 1.8 m
 連續至少 6 小時符合，那天就算可以出海。都沒有就不推播。
 每個時段附上降雨機率最高值（Open-Meteo 預報，目前只顯示，不影響判斷）。
@@ -60,6 +61,14 @@ def longdong_ok(t, ld, lf):
     return a["wave"] < 1.2 and b["wave"] < 0.5 and (not period or period < 9)
 
 
+def longfeng_ok(t, lf):
+    a = lf.get(t)
+    if not a or a["wave"] is None:
+        return False
+    period = a["period"]
+    return a["wave"] <= 0.5 and (not period or period < 10)
+
+
 def keelungyu_ok(t, ky):
     a = ky.get(t)
     return bool(a) and a["wave"] is not None and a["wave"] < 1.8
@@ -96,6 +105,7 @@ def build_message(data, now, preview=False):
     ld, lf, ky = spots["longdong"], spots["longfeng"], spots["keelungyu"]
     rules = [
         ("龍洞", lambda t: longdong_ok(t, ld, lf), ld),
+        ("龍鳳漁港", lambda t: longfeng_ok(t, lf), lf),
         ("基隆嶼", lambda t: keelungyu_ok(t, ky), ky),
     ]
 
