@@ -62,7 +62,7 @@ def fetch_spot(spot):
     weather = get_json(WEATHER_URL, {
         "latitude": spot["lat"],
         "longitude": spot["lon"],
-        "hourly": "wind_speed_10m,wind_gusts_10m,wind_direction_10m",
+        "hourly": "wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation_probability",
         "wind_speed_unit": "kn",
         "timezone": TZ,
         "forecast_days": FORECAST_DAYS,
@@ -113,6 +113,7 @@ def fetch_spot(spot):
             "wind_speed_kt": wh.get("wind_speed_10m"),
             "wind_gust_kt": wh.get("wind_gusts_10m"),
             "wind_direction_deg": wh.get("wind_direction_10m"),
+            "rain_prob_pct": wh.get("precipitation_probability"),
         },
     }
 

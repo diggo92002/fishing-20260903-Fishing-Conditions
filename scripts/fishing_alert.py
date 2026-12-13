@@ -5,6 +5,7 @@
 - 龍洞：同一小時 龍洞浪高 < 1.2 m、龍鳳漁港浪高 < 0.5 m、龍洞湧浪週期 < 9 秒（沒資料或 0 算過）
 - 基隆嶼：浪高 < 1.8 m
 連續至少 6 小時符合，那天就算可以出海。都沒有就不推播。
+每個時段附上降雨機率最高值（Open-Meteo 預報，目前只顯示，不影響判斷）。
 
 需要的 GitHub Actions secrets：
 - TELEGRAM_BOT_TOKEN：機器人 token
@@ -36,15 +37,17 @@ WEEKDAYS = "一二三四五六日"
 
 
 def hourly_map(spot):
-    """回傳 {"2026-12-13T05:00": {"wave": .., "period": ..}}"""
+    """回傳 {"2026-12-13T05:00": {"wave": .., "period": .., "rain": ..}}"""
     h = spot["hourly"]
     waves = h.get("wave_height_m") or []
     periods = h.get("swell_wave_period_s") or []
+    rain_by_time = dict(zip(h.get("wind_time") or [], h.get("rain_prob_pct") or []))
     out = {}
     for i, t in enumerate(h["time"]):
         out[t] = {
             "wave": waves[i] if i < len(waves) else None,
             "period": periods[i] if i < len(periods) else None,
+            "rain": rain_by_time.get(t),
         }
     return out
 
@@ -109,20 +112,22 @@ def build_message(data, now, preview=False):
         for name, ok, hourly in rules:
             for s, e in runs(hours, lambda h: ok(key(h))):
                 waves = [hourly[key(h)]["wave"] for h in range(s, e + 1)]
+                rains = [hourly[key(h)]["rain"] for h in range(s, e + 1)]
+                rains = [r for r in rains if r is not None]
+                rain_text = f"，降雨機率最高 {max(rains):.0f}%" if rains else "，降雨機率沒資料"
                 label = f"{day.month}/{day.day}（{WEEKDAYS[day.weekday()]}）"
                 lo, hi = f"{min(waves):.1f}", f"{max(waves):.1f}"
                 wave_text = lo if lo == hi else f"{lo}–{hi}"
-                lines.append(f"{name}可以出海：{label}{s:02d}:00–{e:02d}:00，浪高 {wave_text} m")
+                lines.append(f"{name}可以出海：{label}{s:02d}:00–{e:02d}:00，浪高 {wave_text} m{rain_text}")
 
     if not lines:
         print("這 5 天沒有符合條件的日子，不推播")
         if preview:
             return ("【預覽】這 5 天都沒有符合條件的日子，所以晚上 8 點不會推播。\n"
                     "符合時內容會長這樣（範例）：\n\n你的出海提醒：\n"
-                    "基隆嶼可以出海：12/16（三）06:00–14:00，浪高 1.3–1.7 m\n"
-                    "降雨沒檢查，出門前看一下天氣")
+                    "基隆嶼可以出海：12/16（三）06:00–14:00，浪高 1.3–1.7 m，降雨機率最高 20%")
         return None
-    text = "你的出海提醒：\n" + "\n".join(lines) + "\n降雨沒檢查，出門前看一下天氣"
+    text = "你的出海提醒：\n" + "\n".join(lines)
     return ("【預覽】晚上 8 點會推播這則：\n\n" + text) if preview else text
 
 
