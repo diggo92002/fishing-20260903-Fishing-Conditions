@@ -15,6 +15,7 @@
   python scripts/fishing_alert.py --dry-run    只印出訊息，不推播
   python scripts/fishing_alert.py --list-chats 列出按過「開始」的人（名字和聊天編號）
   python scripts/fishing_alert.py --test       不管海況，直接送一則測試訊息
+  python scripts/fishing_alert.py --preview    用最新海況送一則預覽（沒有符合的日子也會送，附範例）
 
 只用 Python 內建模組。
 """
@@ -80,7 +81,7 @@ def runs(hours, ok):
     return result
 
 
-def build_message(data, now):
+def build_message(data, now, preview=False):
     updated = datetime.fromisoformat(data["updated_at"])
     if updated.tzinfo is None:
         updated = updated.replace(tzinfo=TW)
@@ -115,8 +116,14 @@ def build_message(data, now):
 
     if not lines:
         print("這 5 天沒有符合條件的日子，不推播")
+        if preview:
+            return ("【預覽】這 5 天都沒有符合條件的日子，所以晚上 8 點不會推播。\n"
+                    "符合時內容會長這樣（範例）：\n\n你的出海提醒：\n"
+                    "基隆嶼可以出海：12/16（三）06:00–14:00，浪高 1.3–1.7 m\n"
+                    "降雨沒檢查，出門前看一下天氣")
         return None
-    return "你的出海提醒：\n" + "\n".join(lines) + "\n降雨沒檢查，出門前看一下天氣"
+    text = "你的出海提醒：\n" + "\n".join(lines) + "\n降雨沒檢查，出門前看一下天氣"
+    return ("【預覽】晚上 8 點會推播這則：\n\n" + text) if preview else text
 
 
 def telegram(token, method, params=None):
@@ -160,12 +167,13 @@ def main():
         list_chats(token)
         return
 
+    preview = "--preview" in args
     if "--test" in args:
         text = "出海提醒測試：推播設定成功，之後每天晚上 8 點檢查，可以出海才會通知。"
     else:
         with open(DATA_PATH, encoding="utf-8") as f:
             data = json.load(f)
-        text = build_message(data, datetime.now(TW))
+        text = build_message(data, datetime.now(TW), preview)
         if text is None:
             return
     print(text)
@@ -175,6 +183,13 @@ def main():
     chat_ids = [c.strip() for c in os.environ.get("TELEGRAM_CHAT_IDS", "").split(",") if c.strip()]
     if not token or not chat_ids:
         sys.exit("還沒設定 TELEGRAM_BOT_TOKEN 或 TELEGRAM_CHAT_IDS，沒有推播")
+    only = os.environ.get("ONLY_NAME", "").strip()
+    if only:  # 只送給名字相符的人（例如預覽只給自己看）
+        chat_ids = [c for c in chat_ids
+                    if telegram(token, "getChat", {"chat_id": c}).get("result", {}).get("first_name") == only]
+        print(f"只送給名字是 {only} 的人，共 {len(chat_ids)} 位")
+        if not chat_ids:
+            sys.exit("找不到這個名字")
     failed = 0
     for i, cid in enumerate(chat_ids, 1):
         try:

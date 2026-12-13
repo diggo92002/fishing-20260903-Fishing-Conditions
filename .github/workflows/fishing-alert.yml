@@ -6,13 +6,18 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "send＝檢查並推播；list_chats＝列出按過「開始」的人和聊天編號；test＝不管海況，直接送一則測試訊息"
+        description: "send＝檢查並推播；list_chats＝列出聊天編號；test＝送測試訊息；preview＝用最新海況送一則預覽（沒符合也送）"
         type: choice
         options:
           - send
           - list_chats
           - test
+          - preview
         default: send
+      only_name:
+        description: "只送給這個 Telegram 名字（留空＝送給全部）"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -38,6 +43,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_IDS: ${{ secrets.TELEGRAM_CHAT_IDS || vars.TELEGRAM_CHAT_IDS }}
+          ONLY_NAME: ${{ inputs.only_name }}
         run: python scripts/fishing_alert.py --test
 
       - name: 抓最新海象（只用來判斷，不推回 repo）
@@ -51,4 +57,5 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_IDS: ${{ secrets.TELEGRAM_CHAT_IDS || vars.TELEGRAM_CHAT_IDS }}
-        run: python scripts/fishing_alert.py
+          ONLY_NAME: ${{ inputs.only_name }}
+        run: python scripts/fishing_alert.py ${{ inputs.mode == 'preview' && '--preview' || '' }}
