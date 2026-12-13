@@ -14,6 +14,7 @@
   python scripts/fishing_alert.py              檢查並推播
   python scripts/fishing_alert.py --dry-run    只印出訊息，不推播
   python scripts/fishing_alert.py --list-chats 列出按過「開始」的人（名字和聊天編號）
+  python scripts/fishing_alert.py --test       不管海況，直接送一則測試訊息
 
 只用 Python 內建模組。
 """
@@ -159,11 +160,14 @@ def main():
         list_chats(token)
         return
 
-    with open(DATA_PATH, encoding="utf-8") as f:
-        data = json.load(f)
-    text = build_message(data, datetime.now(TW))
-    if text is None:
-        return
+    if "--test" in args:
+        text = "出海提醒測試：推播設定成功，之後每天晚上 8 點檢查，可以出海才會通知。"
+    else:
+        with open(DATA_PATH, encoding="utf-8") as f:
+            data = json.load(f)
+        text = build_message(data, datetime.now(TW))
+        if text is None:
+            return
     print(text)
     if "--dry-run" in args:
         return

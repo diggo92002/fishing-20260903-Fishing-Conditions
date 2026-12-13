@@ -6,11 +6,12 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "send＝檢查並推播；list_chats＝列出按過「開始」的人和聊天編號"
+        description: "send＝檢查並推播；list_chats＝列出按過「開始」的人和聊天編號；test＝不管海況，直接送一則測試訊息"
         type: choice
         options:
           - send
           - list_chats
+          - test
         default: send
 
 permissions:
@@ -32,12 +33,21 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: python scripts/fishing_alert.py --list-chats
 
+      - name: 送測試訊息
+        if: inputs.mode == 'test'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_IDS: ${{ secrets.TELEGRAM_CHAT_IDS }}
+        run: python scripts/fishing_alert.py --test
+
       - name: 抓最新海象（只用來判斷，不推回 repo）
-        if: inputs.mode != 'list_chats'
+        if: inputs.mode != 'list_chats' && inputs.mode != 'test'
+        # conditions.json 會先寫好；後面補每小時紀錄偶爾連線逾時，不影響推播判斷，所以失敗也繼續
+        continue-on-error: true
         run: python scripts/fetch_conditions.py
 
       - name: 檢查出海條件並推播
-        if: inputs.mode != 'list_chats'
+        if: inputs.mode != 'list_chats' && inputs.mode != 'test'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_IDS: ${{ secrets.TELEGRAM_CHAT_IDS }}
