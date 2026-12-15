@@ -2,8 +2,15 @@ name: 更新釣點海象資料
 
 on:
   schedule:
-    - cron: "17 */3 * * *"   # 每 3 小時（UTC 時間），分鐘錯開整點
+    # GitHub 的排程常常延遲或整個跳過（2026-12 實際每天只跑 1～2 次），
+    # 所以改成每小時排一次，多給幾次機會；資料沒變就不會 commit。
+    - cron: "17 * * * *"     # 每小時（UTC 時間），分鐘錯開整點
   workflow_dispatch:          # 也可以在 Actions 頁面手動按一下執行
+
+# 同一時間只跑一個，避免兩次一起推回 repo 互相衝突
+concurrency:
+  group: update-conditions
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -30,5 +37,15 @@ jobs:
             echo "資料沒有變動"
           else
             git commit -m "更新海象資料 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
-            git push
+            # 推送偶爾會被 GitHub 回 500（2026-12-13 就因此失敗一次），
+            # 或是剛好有人推了新的修改，所以先同步再推，最多試 4 次。
+            for i in 1 2 3 4; do
+              if git pull --rebase --quiet && git push; then
+                exit 0
+              fi
+              echo "第 $i 次推送失敗，等一下再試"
+              sleep $((i * 15))
+            done
+            echo "推送一直失敗"
+            exit 1
           fi

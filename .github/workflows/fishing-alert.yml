@@ -2,7 +2,11 @@ name: 出海提醒推播（Telegram）
 
 on:
   schedule:
-    - cron: "50 11 * * *"   # 每天 UTC 11:50 = 台灣晚上 7 點 50（GitHub 排程可能晚幾分鐘）
+    # GitHub 的排程常常延遲或整個跳過（2026-12-14 那次就沒跑），所以排三個時間當備援；
+    # 當天只要有一次排程成功跑完，後面的就自動跳過，不會重複推播。
+    - cron: "50 11 * * *"   # UTC 11:50 = 台灣晚上 7 點 50
+    - cron: "20 12 * * *"   # 備援：台灣晚上 8 點 20
+    - cron: "50 12 * * *"   # 備援：台灣晚上 8 點 50
   workflow_dispatch:
     inputs:
       mode:
@@ -21,14 +25,36 @@ on:
 
 permissions:
   contents: read
+  actions: read   # 查今天是否已經推播過
+
+concurrency:
+  group: fishing-alert
+  cancel-in-progress: false
 
 jobs:
   alert:
     runs-on: ubuntu-latest
     steps:
+      - name: 今天已經推播過就跳過（只有排程會檢查）
+        id: guard
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          today=$(TZ=Asia/Taipei date +%Y-%m-%d)
+          since=$(date -u -d "$today 00:00 +08:00" +%Y-%m-%dT%H:%M:%SZ)
+          n=$(gh run list -R "$GITHUB_REPOSITORY" --workflow fishing-alert.yml --event schedule \
+                --status success --created ">=$since" --json databaseId --jq 'length')
+          if [ "$n" -gt 0 ]; then
+            echo "今天（$today）已經有一次排程跑完，這次跳過"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v4
+        if: steps.guard.outputs.skip != 'true'
 
       - uses: actions/setup-python@v5
+        if: steps.guard.outputs.skip != 'true'
         with:
           python-version: "3.12"
 
@@ -47,13 +73,13 @@ jobs:
         run: python scripts/fishing_alert.py --test
 
       - name: 抓最新海象（只用來判斷，不推回 repo）
-        if: inputs.mode != 'list_chats' && inputs.mode != 'test'
+        if: steps.guard.outputs.skip != 'true' && inputs.mode != 'list_chats' && inputs.mode != 'test'
         # conditions.json 會先寫好；後面補每小時紀錄偶爾連線逾時，不影響推播判斷，所以失敗也繼續
         continue-on-error: true
         run: python scripts/fetch_conditions.py
 
       - name: 檢查出海條件並推播
-        if: inputs.mode != 'list_chats' && inputs.mode != 'test'
+        if: steps.guard.outputs.skip != 'true' && inputs.mode != 'list_chats' && inputs.mode != 'test'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_IDS: ${{ secrets.TELEGRAM_CHAT_IDS || vars.TELEGRAM_CHAT_IDS }}
