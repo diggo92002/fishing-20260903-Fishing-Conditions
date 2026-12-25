@@ -1,22 +1,26 @@
 name: 出海提醒推播（Telegram）
+# 自動執行（Cloudflare 叫醒或 GitHub 排程）都叫「出海提醒（自動）」，用來判斷今天推過沒
+run-name: ${{ (github.event_name == 'schedule' || inputs.mode == 'auto') && '出海提醒（自動）' || format('出海提醒（手動 {0}）', inputs.mode) }}
 
 on:
   schedule:
-    # GitHub 的排程常常延遲或整個跳過（2026-12-14 那次就沒跑），所以排三個時間當備援；
-    # 當天只要有一次排程成功跑完，後面的就自動跳過，不會重複推播。
+    # 主要靠 Cloudflare 雲端函式每天 19:50 準時叫醒（mode=auto，見 海況App-出海提醒叫醒/）。
+    # GitHub 自己的排程常延遲 5～9 小時，只留著當備援；太晚（23:00 以後）才跑到的會自動跳過，不在半夜推播。
+    # 當天只要有一次自動執行成功跑完，後面的就自動跳過，不會重複推播。
     - cron: "50 11 * * *"   # UTC 11:50 = 台灣晚上 7 點 50
     - cron: "20 12 * * *"   # 備援：台灣晚上 8 點 20
     - cron: "50 12 * * *"   # 備援：台灣晚上 8 點 50
   workflow_dispatch:
     inputs:
       mode:
-        description: "send＝檢查並推播；list_chats＝列出聊天編號；test＝送測試訊息；preview＝用最新海況送一則預覽（沒符合也送）"
+        description: "send＝檢查並推播；list_chats＝列出聊天編號；test＝送測試訊息；preview＝用最新海況送一則預覽（沒符合也送）；auto＝雲端函式每天自動叫醒用（今天推過就跳過）"
         type: choice
         options:
           - send
           - list_chats
           - test
           - preview
+          - auto
         default: send
       only_name:
         description: "只送給這個 Telegram 名字（留空＝送給全部）"
@@ -35,18 +39,26 @@ jobs:
   alert:
     runs-on: ubuntu-latest
     steps:
-      - name: 今天已經推播過就跳過（只有排程會檢查）
+      - name: 不在推播時段或今天已經推播過就跳過（只有自動執行會檢查）
         id: guard
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || inputs.mode == 'auto'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          hour=$(TZ=Asia/Taipei date +%-H)
           today=$(TZ=Asia/Taipei date +%Y-%m-%d)
-          since=$(date -u -d "$today 00:00 +08:00" +%Y-%m-%dT%H:%M:%SZ)
-          n=$(gh run list -R "$GITHUB_REPOSITORY" --workflow fishing-alert.yml --event schedule \
-                --status success --created ">=$since" --json databaseId --jq 'length')
+          # 只在台灣時間 19:00～22:59 推播；GitHub 排程延遲到半夜或隔天才跑的，直接跳過
+          if [ "$hour" -lt 19 ] || [ "$hour" -ge 23 ]; then
+            echo "現在是台灣時間 ${hour} 點，不在推播時段（19～23 點），這次跳過"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          since=$(date -u -d "$today 19:00 +08:00" +%Y-%m-%dT%H:%M:%SZ)
+          n=$(gh run list -R "$GITHUB_REPOSITORY" --workflow fishing-alert.yml --status success \
+                --created ">=$since" --limit 50 --json displayTitle \
+                --jq '[.[] | select(.displayTitle == "出海提醒（自動）")] | length')
           if [ "$n" -gt 0 ]; then
-            echo "今天（$today）已經有一次排程跑完，這次跳過"
+            echo "今天（$today）已經有一次自動執行跑完，這次跳過"
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 

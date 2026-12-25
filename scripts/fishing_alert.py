@@ -133,12 +133,12 @@ def build_message(data, now, preview=False):
     if not lines:
         print("這 5 天沒有符合條件的日子，不推播")
         if preview:
-            return ("【預覽】這 5 天都沒有符合條件的日子，所以晚上 8 點不會推播。\n"
+            return ("【預覽】這 5 天都沒有符合條件的日子，所以晚上 7 點 50不會推播。\n"
                     "符合時內容會長這樣（範例）：\n\n你的出海提醒：\n"
                     "基隆嶼可以出海：12/16（三）06:00–14:00，浪高 1.3–1.7 m，降雨機率最高 20%")
         return None
     text = "你的出海提醒：\n" + "\n".join(lines)
-    return ("【預覽】晚上 8 點會推播這則：\n\n" + text) if preview else text
+    return ("【預覽】晚上 7 點 50會推播這則：\n\n" + text) if preview else text
 
 
 def telegram(token, method, params=None):
@@ -184,7 +184,7 @@ def main():
 
     preview = "--preview" in args
     if "--test" in args:
-        text = "出海提醒測試：推播設定成功，之後每天晚上 8 點檢查，可以出海才會通知。"
+        text = "出海提醒測試：推播設定成功，之後每天晚上 7 點 50檢查，可以出海才會通知。"
     else:
         with open(DATA_PATH, encoding="utf-8") as f:
             data = json.load(f)
