@@ -1,0 +1,13 @@
+// 海況App-出海提醒叫醒：Cloudflare Worker 設定（用 npx wrangler deploy --config 這個檔 部署）
+// 排程時間一律以這個檔為準，部署時會蓋掉在 Cloudflare 網頁上手動加的排程。
+{
+  "name": "haikuang-alert-wakeup",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "triggers": {
+    // Cloudflare 用 UTC：11:50 UTC = 台灣時間 19:50
+    "crons": ["50 11 * * *"]
+  }
+  // 金鑰 GH_TOKEN 用 wrangler secret put 設定，不寫在這裡
+}
